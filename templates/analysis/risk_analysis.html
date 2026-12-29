@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Risk &amp; Hotspot Analysis{% endblock %}
+
+{% block content %}
+<div class="is-page-header">
+  <div>
+    <h1 class="is-page-title">Risk &amp; Hotspot Analysis</h1>
+    <p class="is-page-subtitle">Deterministic rule-based risk scores derived from blast radius (fan-in), coupling, AST complexity, and import cycles.</p>
+  </div>
+  {% if active_project %}
+  <form method="post" action="{{ url_for('report.generate_report') }}">
+    <input type="hidden" name="project_id" value="{{ active_project.id }}" />
+    <button type="submit" class="btn btn-primary">Export PDF Risk Report</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if active_project and overview %}
+<div class="is-context-bar">
+  <div class="d-flex align-items-center gap-2">
+    <span class="small fw-semibold text-muted">Project:</span>
+    <select class="form-select form-select-sm" style="width:auto;" data-project-switcher>
+      {% for p in projects %}
+        <option value="{{ p.id }}" {% if p.id == active_project.id %}selected{% endif %}>{{ p.name }} ({{ p.version_label }})</option>
+      {% endfor %}
+    </select>
+  </div>
+  <span class="small text-muted">Formula: 34% Fan-In Reach + 22% Complexity + 18% Cycle + 16% Fan-Out + 10% Change Freq</span>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-5">
+    <div class="is-card h-100">
+      <div class="is-card-header"><span class="fw-bold">Risk Distribution</span></div>
+      <div class="is-card-body d-flex align-items-center" id="riskDistributionChart"></div>
+      {% set dist = overview.latest_analysis.summary.get('pandas_summary', {}).get('risk_distribution', {}) if overview.latest_analysis else {} %}
+      <script id="riskDistributionData" type="application/json">{{ dist | tojson }}</script>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="is-card h-100">
+      <div class="is-card-header"><span class="fw-bold">Detected Architectural Hotspots ({{ overview.hotspots | length }})</span></div>
+      <div class="is-card-body">
+        {% for h in overview.hotspots[:5] %}
+          <div class="d-flex justify-content-between align-items-center p-2 border rounded mb-2">
+            <div>
+              <a href="{{ url_for('dependency.file_analysis', project_id=active_project.id, file=h.file_path) }}" class="is-mono fw-semibold">{{ h.file_path }}</a>
+              <div class="small text-muted">{{ h.factors.get('reasons', []) | join(' · ') }}</div>
+            </div>
+            <span class="is-badge {{ h.risk_level | risk_badge }}">{{ '%.1f'|format(h.risk_score) }} · {{ h.risk_level }}</span>
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0">No severe hotspots detected in this snapshot.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="is-card">
+  <div class="is-card-header"><span class="fw-bold">Complete Module Risk Table</span></div>
+  <div class="is-table-wrap">
+    <table class="is-table">
+      <thead>
+        <tr>
+          <th>File Path</th>
+          <th>Score</th>
+          <th>Level</th>
+          <th>Fan-In</th>
+          <th>Fan-Out</th>
+          <th>Complexity</th>
+          <th>In Cycle</th>
+          <th>Primary Risk Drivers</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in overview.risk_results %}
+        <tr>
+          <td class="is-mono fw-semibold"><a href="{{ url_for('impact.impact_analysis', project_id=active_project.id, file=r.file_path) }}">{{ r.file_path }}</a></td>
+          <td class="fw-bold">{{ '%.1f'|format(r.risk_score) }}</td>
+          <td><span class="is-badge {{ r.risk_level | risk_badge }}">{{ r.risk_level }}</span></td>
+          <td>{{ r.fan_in }}</td>
+          <td>{{ r.fan_out }}</td>
+          <td>{{ r.complexity_score }}</td>
+          <td>{% if r.cycle_involvement %}<span class="is-badge badge-critical">Yes</span>{% else %}No{% endif %}</td>
+          <td class="small text-muted">{{ r.factors.get('reasons', []) | join(' · ') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="is-empty"><p class="text-muted mb-0">No project available.</p></div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/analysis.js') }}"></script>
+{% endblock %}

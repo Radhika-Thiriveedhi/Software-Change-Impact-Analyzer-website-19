@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}Report Preview — {{ report.title }}{% endblock %}
+
+{% block content %}
+<div class="is-page-header no-print">
+  <div>
+    <h1 class="is-page-title">Report Preview</h1>
+    <p class="is-page-subtitle">{{ report.title }} · Generated {{ report.created_at }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <button type="button" class="btn btn-outline-stone" onclick="window.print()">Print View</button>
+    <a href="{{ url_for('report.download_report', report_id=report.id) }}" class="btn btn-primary">Download PDF ({{ report.file_size | format_bytes }})</a>
+  </div>
+</div>
+
+{% set proj = overview.project %}
+<div class="is-report-sheet mx-auto">
+  <div class="is-report-banner">
+    <div>
+      <div class="small text-uppercase fw-bold text-muted">ImpactScope Engineering Dossier</div>
+      <h2 class="is-serif fw-bold mb-0">{{ report.title }}</h2>
+    </div>
+    <div class="text-end small text-muted">
+      <div>Project: <strong>{{ proj.name }} ({{ proj.version_label }})</strong></div>
+      <div>Generated: {{ report.created_at }} UTC</div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="p-3 border rounded bg-light"><div class="small text-muted">Files</div><div class="h4 fw-bold mb-0">{{ proj.file_count }}</div></div></div>
+    <div class="col-md-3"><div class="p-3 border rounded bg-light"><div class="small text-muted">Local Deps</div><div class="h4 fw-bold mb-0">{{ overview.local_dependencies | length }}</div></div></div>
+    <div class="col-md-3"><div class="p-3 border rounded bg-light"><div class="small text-muted">Circular Cycles</div><div class="h4 fw-bold mb-0">{{ overview.cycles.cycle_count }}</div></div></div>
+    <div class="col-md-3"><div class="p-3 border rounded bg-light"><div class="small text-muted">High-Risk Modules</div><div class="h4 fw-bold mb-0">{{ overview.latest_analysis.high_risk_count if overview.latest_analysis else 0 }}</div></div></div>
+  </div>
+
+  <h5 class="fw-bold mb-2">Module Risk Summary</h5>
+  <table class="is-table mb-4 border">
+    <thead>
+      <tr><th>File</th><th>Score</th><th>Level</th><th>Fan-In</th><th>Fan-Out</th><th>Complexity</th></tr>
+    </thead>
+    <tbody>
+      {% for r in overview.risk_results %}
+      <tr>
+        <td class="is-mono">{{ r.file_path }}</td>
+        <td>{{ '%.1f'|format(r.risk_score) }}</td>
+        <td><span class="is-badge {{ r.risk_level | risk_badge }}">{{ r.risk_level }}</span></td>
+        <td>{{ r.fan_in }}</td>
+        <td>{{ r.fan_out }}</td>
+        <td>{{ r.complexity_score }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h5 class="fw-bold mb-2">Circular Imports</h5>
+  {% if overview.cycles.cycles %}
+    <ul class="small mb-4">
+      {% for cyc in overview.cycles.cycles %}
+        <li class="is-mono">{{ cyc.display }} ({{ cyc.severity }})</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="small text-muted mb-4">No circular import chains detected.</p>
+  {% endif %}
+
+  <h5 class="fw-bold mb-2">Prioritized Recommendations</h5>
+  <ol class="small mb-0">
+    {% for rec in overview.recommendations[:8] %}
+      <li class="mb-2"><strong>[{{ rec.priority }}] {{ rec.title }}:</strong> {{ rec.action }}</li>
+    {% endfor %}
+  </ol>
+</div>
+{% endblock %}

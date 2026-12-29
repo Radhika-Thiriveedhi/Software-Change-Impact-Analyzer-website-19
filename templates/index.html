@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% block title %}Overview{% endblock %}
+
+{% block content %}
+<div class="is-page-header">
+  <div>
+    <h1 class="is-page-title">Know what breaks before you merge.</h1>
+    <p class="is-page-subtitle">
+      Inspect Python dependencies via AST, map transitive blast radius, catch circular imports, and compare versions safely.
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('dashboard.dashboard') }}" class="btn btn-outline-stone">Open Dashboard</a>
+    <a href="{{ url_for('upload.upload_project') }}" class="btn btn-primary">Upload Project ZIP</a>
+  </div>
+</div>
+
+<!-- Quick Sample Workspace Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <div class="is-card h-100">
+      <div class="is-card-header">
+        <span class="fw-bold">Try Built-in Python Repositories</span>
+        <span class="is-badge badge-sage">1-Click AST Scan</span>
+      </div>
+      <div class="is-card-body">
+        <p class="text-muted small mb-3">
+          Load a curated sample codebase into SQLite to inspect module resolution, reverse dependency chains, circular imports, and blast-radius graphs immediately.
+        </p>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="p-3 border rounded bg-light h-100 d-flex flex-column justify-content-between">
+              <div>
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <strong class="is-mono">ecommerce_app</strong>
+                  <span class="is-badge badge-low">Layered</span>
+                </div>
+                <p class="small text-muted mb-3">
+                  Classic layered backend (`app.py`, `routes.py`, `services.py`, `models.py`, `database.py`, `utils.py`) showing multi-hop blast radius when `database.py` changes.
+                </p>
+              </div>
+              <form method="post" action="{{ url_for('main.load_sample', sample_key='ecommerce_app') }}">
+                <button type="submit" class="btn btn-sm btn-primary w-100">Scan Ecommerce App</button>
+              </form>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="p-3 border rounded bg-light h-100 d-flex flex-column justify-content-between">
+              <div>
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <strong class="is-mono">student_portal</strong>
+                  <span class="is-badge badge-critical">Cycle Demo</span>
+                </div>
+                <p class="small text-muted mb-3">
+                  Academic portal (`main.py`, `database.py`, `student.py`, `attendance.py`, `reports.py`) featuring a real circular import chain for cycle detection and refactoring practice.
+                </p>
+              </div>
+              <form method="post" action="{{ url_for('main.load_sample', sample_key='student_portal') }}">
+                <button type="submit" class="btn btn-sm btn-charcoal w-100">Scan Student Portal</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="is-card h-100">
+      <div class="is-card-header">
+        <span class="fw-bold">Quick Version Diff Demo</span>
+        <span class="is-badge badge-medium">v1.0 → v2.0</span>
+      </div>
+      <div class="is-card-body d-flex flex-column justify-content-between">
+        <div>
+          <p class="small text-muted mb-3">
+            Compare `ecommerce_app v1.0` against an evolved `v2.0` release that introduces `payment.py`, updates connection parameters in `database.py`, and modifies `services.py`.
+          </p>
+          <ul class="small text-secondary ps-3 mb-3">
+            <li>Added / Deleted / Modified `.py` file classification</li>
+            <li>AST-level function signature &amp; import statement diffs</li>
+            <li>Downstream affected modules derived from dependency graph</li>
+          </ul>
+        </div>
+        <form method="post" action="{{ url_for('comparison.compare_sample_demo') }}">
+          <button type="submit" class="btn btn-sage w-100">Run Ecommerce v1 vs v2 Comparison</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Core Technical Capabilities -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="is-card h-100">
+      <div class="is-card-body">
+        <span class="is-badge badge-neutral mb-2">01 · AST Engine</span>
+        <h5 class="fw-bold mb-2">Non-Executing Python Analysis</h5>
+        <p class="small text-muted mb-0">
+          Parses `.py` modules with Python's `ast` module—resolving absolute, package `__init__.py`, and relative imports (`from ..core import db`) while ignoring `venv`, `.git`, and caches.
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="is-card h-100">
+      <div class="is-card-body">
+        <span class="is-badge badge-high mb-2">02 · NetworkX Graph</span>
+        <h5 class="fw-bold mb-2">Direct &amp; Transitive Impact</h5>
+        <p class="small text-muted mb-0">
+          Distinguishes direct dependents (1-hop imports), indirect downstream propagation, and function-level call references so teams know exactly where to focus reviews and tests.
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="is-card h-100">
+      <div class="is-card-body">
+        <span class="is-badge badge-low mb-2">03 · ReportLab &amp; Pandas</span>
+        <h5 class="fw-bold mb-2">Risk Scoring &amp; PDF Reports</h5>
+        <p class="small text-muted mb-0">
+          Ranks critical hub modules using transparent deterministic rules (fan-in, complexity, cycle participation, change frequency) and exports executive PDFs, CSV matrices, and JSON graphs.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if summary.projects %}
+<div class="is-card">
+  <div class="is-card-header">
+    <span class="fw-bold">Recently Scanned Projects ({{ summary.total_projects }})</span>
+    <a href="{{ url_for('project.list_projects') }}" class="btn btn-sm btn-outline-stone">Manage All</a>
+  </div>
+  <div class="is-table-wrap">
+    <table class="is-table">
+      <thead>
+        <tr>
+          <th>Project</th>
+          <th>Version</th>
+          <th>Files</th>
+          <th>LOC</th>
+          <th>Local Deps</th>
+          <th>Max Risk</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for proj in summary.projects[:6] %}
+        <tr>
+          <td class="fw-semibold">{{ proj.name }}</td>
+          <td><span class="is-badge badge-neutral">{{ proj.version_label }}</span></td>
+          <td>{{ proj.file_count }}</td>
+          <td>{{ proj.total_loc }}</td>
+          <td>{{ proj.local_dep_count or 0 }}</td>
+          <td>{{ '%.1f'|format(proj.latest_max_risk or 0) }}</td>
+          <td class="text-end">
+            <a href="{{ url_for('project.project_details', project_id=proj.id) }}" class="btn btn-sm btn-outline-stone">Inspect</a>
+            <a href="{{ url_for('graph.dependency_graph', project_id=proj.id) }}" class="btn btn-sm btn-outline-primary">Graph</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,91 @@
+/* Dashboard KPI grid, chart cards, and engineering feed styles */
+
+.is-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.is-kpi-card {
+  background-color: var(--is-surface);
+  border: 1px solid var(--is-border);
+  border-radius: var(--is-radius);
+  padding: 1.1rem 1.2rem;
+  box-shadow: var(--is-shadow-sm);
+  position: relative;
+}
+
+.is-kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-top-left-radius: var(--is-radius);
+  border-top-right-radius: var(--is-radius);
+  background-color: var(--is-border-strong);
+}
+
+.is-kpi-card.accent-terracotta::before {
+  background-color: var(--is-terracotta);
+}
+
+.is-kpi-card.accent-sage::before {
+  background-color: var(--is-sage);
+}
+
+.is-kpi-card.accent-ochre::before {
+  background-color: var(--is-ochre);
+}
+
+.is-kpi-card.accent-crimson::before {
+  background-color: var(--is-crimson);
+}
+
+.is-kpi-label {
+  font-size: 0.77rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--is-ink-muted);
+}
+
+.is-kpi-value {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.1;
+  margin: 0.35rem 0 0.25rem;
+  color: var(--is-ink);
+}
+
+.is-kpi-foot {
+  font-size: 0.8rem;
+  color: var(--is-ink-muted);
+}
+
+.is-chart-box {
+  width: 100%;
+  min-height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.is-quick-drop {
+  border: 2px dashed var(--is-border-strong);
+  border-radius: var(--is-radius-lg);
+  padding: 2.25rem 1.5rem;
+  text-align: center;
+  background-color: var(--is-surface-alt);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+  cursor: pointer;
+}
+
+.is-quick-drop.dragover,
+.is-quick-drop:hover {
+  border-color: var(--is-terracotta);
+  background-color: var(--is-terracotta-soft);
+}

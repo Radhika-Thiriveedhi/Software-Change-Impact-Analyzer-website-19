@@ -1,0 +1,59 @@
+/* Version comparison & unified code diff viewer (Zero Blue) */
+
+.is-diff-card {
+  background-color: var(--is-surface);
+  border: 1px solid var(--is-border);
+  border-radius: var(--is-radius);
+  overflow: hidden;
+  margin-bottom: 1.25rem;
+}
+
+.is-diff-header {
+  background-color: var(--is-surface-alt);
+  border-bottom: 1px solid var(--is-border);
+  padding: 0.75rem 1.1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.is-diff-body {
+  font-family: var(--bs-font-monospace);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  overflow-x: auto;
+  max-height: 460px;
+}
+
+.is-diff-line {
+  padding: 1px 1rem;
+  white-space: pre;
+}
+
+.is-diff-line.kind-add {
+  background-color: #e7f3ec;
+  color: #1c4730;
+}
+
+.is-diff-line.kind-del {
+  background-color: #fbe9e9;
+  color: #7c1f1f;
+}
+
+.is-diff-line.kind-hunk-header {
+  background-color: #f3ede0;
+  color: var(--is-ochre);
+  font-weight: 600;
+}
+
+.is-diff-line.kind-file-header {
+  background-color: var(--is-surface-inset);
+  color: var(--is-ink-secondary);
+  font-weight: 600;
+}
+
+.is-diff-line.kind-ctx {
+  color: var(--is-ink-secondary);
+}

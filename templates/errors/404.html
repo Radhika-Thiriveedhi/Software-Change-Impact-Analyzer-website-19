@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}404 Not Found{% endblock %}
+
+{% block content %}
+<div class="is-empty my-5">
+  <span class="is-badge badge-neutral mb-2">404</span>
+  <h2 class="is-serif fw-bold mb-2">Page or resource not found</h2>
+  <p class="text-muted mb-4">The requested project snapshot or analysis route does not exist.</p>
+  <a href="{{ url_for('main.index') }}" class="btn btn-primary">Return to Overview</a>
+</div>
+{% endblock %}

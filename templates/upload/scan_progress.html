@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Scan Complete — {{ overview.project.name }}{% endblock %}
+
+{% block content %}
+{% set proj = overview.project %}
+<div class="is-page-header">
+  <div>
+    <h1 class="is-page-title">Scan Completed: {{ proj.name }}</h1>
+    <p class="is-page-subtitle">AST parsing, local module resolution, dependency graph construction, and risk scoring finished.</p>
+  </div>
+  <a href="{{ url_for('project.project_details', project_id=proj.id) }}" class="btn btn-primary">Open Project Workspace</a>
+</div>
+
+<div class="is-card mb-4">
+  <div class="is-card-body">
+    <div class="d-flex justify-content-between small fw-semibold mb-2">
+      <span>AST Scan &amp; Dependency Pipeline</span>
+      <span>100% Complete</span>
+    </div>
+    <div class="progress mb-3" style="height: 10px;">
+      <div class="progress-bar" role="progressbar" style="width: 100%;"></div>
+    </div>
+    <div class="row g-3 text-center">
+      <div class="col-md-3">
+        <div class="p-3 border rounded bg-light">
+          <div class="h4 fw-bold mb-0">{{ proj.file_count }}</div>
+          <div class="small text-muted">Python Files Parsed</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="p-3 border rounded bg-light">
+          <div class="h4 fw-bold mb-0">{{ overview.local_dependencies | length }}</div>
+          <div class="small text-muted">Local Import Edges</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="p-3 border rounded bg-light">
+          <div class="h4 fw-bold mb-0">{{ proj.total_functions }}</div>
+          <div class="small text-muted">Functions &amp; Methods</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="p-3 border rounded bg-light">
+          <div class="h4 fw-bold mb-0">{{ overview.cycles.cycle_count }}</div>
+          <div class="small text-muted">Circular Cycles</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2">
+  <a href="{{ url_for('graph.dependency_graph', project_id=proj.id) }}" class="btn btn-primary">Explore Interactive Graph</a>
+  <a href="{{ url_for('impact.impact_analysis', project_id=proj.id) }}" class="btn btn-charcoal">Run Change Impact Analysis</a>
+  <a href="{{ url_for('risk.risk_analysis', project_id=proj.id) }}" class="btn btn-outline-stone">Inspect Risk &amp; Hotspots</a>
+  <a href="{{ url_for('project.project_files', project_id=proj.id) }}" class="btn btn-outline-stone">Browse Directory Tree</a>
+</div>
+{% endblock %}

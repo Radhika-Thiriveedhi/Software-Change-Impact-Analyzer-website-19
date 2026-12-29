@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}Code &amp; AST Changes{% endblock %}
+
+{% block content %}
+{% set base = comparison.base_project %}
+{% set target = comparison.target_project %}
+<div class="is-page-header">
+  <div>
+    <h1 class="is-page-title">Code, Function &amp; Import Diffs</h1>
+    <p class="is-page-subtitle">{{ base.name }} ({{ base.version_label }} → {{ target.version_label }})</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('comparison.comparison_results', base_id=base.id, target_id=target.id) }}" class="btn btn-outline-stone">Summary</a>
+    <a href="{{ url_for('comparison.affected_files', base_id=base.id, target_id=target.id) }}" class="btn btn-primary">Affected Files</a>
+  </div>
+</div>
+
+<div class="is-context-bar">
+  <div class="btn-group btn-group-sm" role="group">
+    <button type="button" class="btn btn-outline-stone active" data-diff-filter="all">All ({{ comparison.changes | length }})</button>
+    <button type="button" class="btn btn-outline-stone" data-diff-filter="added">Added ({{ comparison.stats.added_count }})</button>
+    <button type="button" class="btn btn-outline-stone" data-diff-filter="modified">Modified ({{ comparison.stats.modified_count }})</button>
+    <button type="button" class="btn btn-outline-stone" data-diff-filter="deleted">Deleted ({{ comparison.stats.deleted_count }})</button>
+  </div>
+  <span class="small text-muted">Unified line diff + AST function &amp; import inspection</span>
+</div>
+
+{% for ch in comparison.changes %}
+{% if not selected_file or selected_file == ch.file_path %}
+<div class="is-diff-card" data-change-type="{{ ch.change_type }}">
+  <div class="is-diff-header">
+    <div class="d-flex align-items-center gap-2">
+      <span class="is-badge {% if ch.change_type == 'added' %}badge-low{% elif ch.change_type == 'deleted' %}badge-critical{% else %}badge-medium{% endif %}">{{ ch.change_type | upper }}</span>
+      <strong class="is-mono">{{ ch.file_path }}</strong>
+    </div>
+    <span class="small text-muted">{{ ch.diff_summary }}</span>
+  </div>
+
+  <!-- AST Function & Import Delta Chips -->
+  {% if ch.function_diff.added or ch.function_diff.removed or ch.function_diff.signature_changed or ch.function_diff.body_modified or ch.import_diff.added or ch.import_diff.removed %}
+  <div class="p-3 border-bottom bg-light small">
+    {% if ch.function_diff.added %}
+      <div class="mb-1"><strong>Added Functions:</strong> <span class="is-mono text-success">{{ ch.function_diff.added | join(', ') }}</span></div>
+    {% endif %}
+    {% if ch.function_diff.removed %}
+      <div class="mb-1"><strong>Removed Functions:</strong> <span class="is-mono text-danger">{{ ch.function_diff.removed | join(', ') }}</span></div>
+    {% endif %}
+    {% if ch.function_diff.signature_changed %}
+      <div class="mb-1"><strong>Signature Changed:</strong>
+        {% for sc in ch.function_diff.signature_changed %}
+          <code class="me-2">{{ sc.qualified_name }}({{ sc.old_params | join(', ') }}) → ({{ sc.new_params | join(', ') }})</code>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% if ch.function_diff.body_modified %}
+      <div class="mb-1"><strong>Modified Function Bodies:</strong> <span class="is-mono">{{ ch.function_diff.body_modified | join(', ') }}</span></div>
+    {% endif %}
+    {% if ch.import_diff.added %}
+      <div class="mb-1"><strong>Added Imports:</strong> <span class="is-mono">{{ ch.import_diff.added | join(' | ') }}</span></div>
+    {% endif %}
+    {% if ch.import_diff.removed %}
+      <div><strong>Removed Imports:</strong> <span class="is-mono">{{ ch.import_diff.removed | join(' | ') }}</span></div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <div class="is-diff-body">
+    {% for line in ch.rendered_lines %}
+      <div class="is-diff-line kind-{{ line.kind }}">{{ line.text }}</div>
+    {% else %}
+      <div class="p-3 text-muted">No line-level diff available.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% else %}
+<div class="is-empty"><p class="text-muted mb-0">No file modifications detected between versions.</p></div>
+{% endfor %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/comparison.js') }}"></script>
+{% endblock %}

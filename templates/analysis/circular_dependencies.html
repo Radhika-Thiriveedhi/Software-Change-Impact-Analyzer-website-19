@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Circular Dependencies{% endblock %}
+
+{% block content %}
+<div class="is-page-header">
+  <div>
+    <h1 class="is-page-title">Circular Import Detector</h1>
+    <p class="is-page-subtitle">Identifies modules that directly or transitively import each other using NetworkX cycle detection.</p>
+  </div>
+  {% if active_project %}
+  <a href="{{ url_for('graph.dependency_graph', project_id=active_project.id) }}" class="btn btn-outline-primary">Visualize Cycles in Graph</a>
+  {% endif %}
+</div>
+
+{% if active_project and overview %}
+<div class="is-context-bar">
+  <div class="d-flex align-items-center gap-2">
+    <span class="small fw-semibold text-muted">Project:</span>
+    <select class="form-select form-select-sm" style="width:auto;" data-project-switcher>
+      {% for p in projects %}
+        <option value="{{ p.id }}" {% if p.id == active_project.id %}selected{% endif %}>{{ p.name }} ({{ p.version_label }})</option>
+      {% endfor %}
+    </select>
+  </div>
+  <span class="is-badge {% if overview.cycles.has_cycles %}badge-critical{% else %}badge-low{% endif %}">
+    {{ overview.cycles.cycle_count }} Circular Cycle(s) Found
+  </span>
+</div>
+
+{% if overview.cycles.cycles %}
+<div class="row g-3">
+  {% for cyc in overview.cycles.cycles %}
+  <div class="col-12">
+    <div class="is-card">
+      <div class="is-card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="fw-bold">{{ cyc.cycle_type }}</span>
+          <span class="is-badge {% if cyc.severity == 'Critical' %}badge-critical{% else %}badge-high{% endif %}">{{ cyc.severity }} Severity</span>
+        </div>
+        <div class="is-cycle-chain mb-2">
+          {% for node in cyc.chain %}
+            <span class="is-cycle-node">{{ node }}</span>
+            {% if not loop.last %}<span class="is-cycle-arrow">→</span>{% endif %}
+          {% endfor %}
+        </div>
+        <div class="small text-muted">
+          Remediation: Extract shared data types/interfaces into a neutral module, or convert type-only cross-imports into `if TYPE_CHECKING:` blocks.
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="is-empty">
+  <span class="is-badge badge-low mb-2">Clean Acyclic Graph</span>
+  <h5 class="fw-bold">No circular dependencies detected</h5>
+  <p class="text-muted mb-0">All local module imports form a clean directed acyclic graph (DAG).</p>
+</div>
+{% endif %}
+{% else %}
+<div class="is-empty"><p class="text-muted mb-0">No project available.</p></div>
+{% endif %}
+{% endblock %}

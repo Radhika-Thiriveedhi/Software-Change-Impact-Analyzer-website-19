@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Function Call Graph{% endblock %}
+
+{% block content %}
+<div class="is-page-header">
+  <div>
+    <h1 class="is-page-title">Function Call Dependency Graph</h1>
+    <p class="is-page-subtitle">Cross-module and intra-module call paths extracted via AST call resolution.</p>
+  </div>
+  {% if active_project %}
+  <a href="{{ url_for('dependency.function_analysis', project_id=active_project.id) }}" class="btn btn-outline-stone">Function Table</a>
+  {% endif %}
+</div>
+
+{% if active_project %}
+<div class="is-graph-toolbar">
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <select class="form-select form-select-sm" style="width:auto;" data-project-switcher>
+      {% for p in projects %}
+        <option value="{{ p.id }}" {% if p.id == active_project.id %}selected{% endif %}>{{ p.name }} ({{ p.version_label }})</option>
+      {% endfor %}
+    </select>
+    <select id="fnGraphFileSelect" class="form-select form-select-sm is-mono" style="max-width:300px;">
+      <option value="">All Project Functions</option>
+      {% for f in files %}
+        <option value="{{ f.relative_path }}" {% if f.relative_path == selected_file %}selected{% endif %}>{{ f.relative_path }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button type="button" id="fnGraphFitBtn" class="btn btn-sm btn-outline-stone">Fit Graph</button>
+</div>
+
+<div class="is-graph-workspace mb-4">
+  <div class="is-graph-stage">
+    <div id="functionCyCanvas" class="is-cy-canvas" data-project-id="{{ active_project.id }}"></div>
+  </div>
+  <aside class="is-inspector-panel" id="fnInspectorPanel">
+    <div class="fw-bold">Function Inspector</div>
+    <p class="small text-muted mb-0">Click a function node to inspect its callers, callees, line number, and cyclomatic complexity.</p>
+  </aside>
+</div>
+
+<div class="is-card">
+  <div class="is-card-header"><span class="fw-bold">Resolved Function Call Edges ({{ function_edges | length }})</span></div>
+  <div class="is-table-wrap">
+    <table class="is-table">
+      <thead>
+        <tr>
+          <th>Caller</th>
+          <th>Callee</th>
+          <th>AST Expression</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for edge in function_edges %}
+        <tr>
+          <td class="is-mono">{{ edge.caller }}</td>
+          <td class="is-mono fw-semibold">{{ edge.callee }}</td>
+          <td class="is-mono small text-muted">{{ edge.call_expr }}()</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3" class="text-center text-muted py-4">No resolved cross-function call edges for this filter.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="is-empty"><p class="text-muted mb-0">No project available.</p></div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dependency_graph.js') }}"></script>
+<script src="{{ url_for('static', filename='js/function_graph.js') }}"></script>
+{% endblock %}

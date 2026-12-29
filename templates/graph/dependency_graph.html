@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Dependency Graph{% endblock %}
+
+{% block content %}
+<div class="is-page-header">
+  <div>
+    <h1 class="is-page-title">Interactive Dependency Graph</h1>
+    <p class="is-page-subtitle">Explore file-to-file imports, filter direct/indirect neighborhoods, isolate cycles, and export PNG/GraphML.</p>
+  </div>
+  {% if active_project %}
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('graph.file_dependency_graph', project_id=active_project.id) }}" class="btn btn-outline-stone">File Focus Mode</a>
+    <a href="{{ url_for('graph.function_dependency_graph', project_id=active_project.id) }}" class="btn btn-outline-stone">Function Call Graph</a>
+    <a href="{{ url_for('graph.export_graph', project_id=active_project.id, fmt='graphml') }}" class="btn btn-outline-stone">Export GraphML</a>
+  </div>
+  {% endif %}
+</div>
+
+{% if active_project %}
+<div class="is-graph-toolbar">
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    <select class="form-select form-select-sm" style="width:auto;" data-project-switcher>
+      {% for p in projects %}
+        <option value="{{ p.id }}" {% if p.id == active_project.id %}selected{% endif %}>{{ p.name }} ({{ p.version_label }})</option>
+      {% endfor %}
+    </select>
+    <select id="graphFilterSelect" class="form-select form-select-sm" style="width:auto;">
+      <option value="all">All Local Modules</option>
+      <option value="direct">Direct Dependents Only (requires focus)</option>
+      <option value="indirect">Direct + Indirect (requires focus)</option>
+      <option value="circular">Circular Cycles Only</option>
+      <option value="module">Module Neighborhood</option>
+    </select>
+    <select id="graphFocusSelect" class="form-select form-select-sm is-mono" style="max-width:230px;">
+      <option value="">-- Optional Focus File --</option>
+      {% for f in files %}
+        <option value="{{ f.relative_path }}">{{ f.relative_path }}</option>
+      {% endfor %}
+    </select>
+    <select id="graphLayoutSelect" class="form-select form-select-sm" style="width:auto;">
+      <option value="cose">Force Layout (COSE)</option>
+      <option value="breadthfirst">Hierarchical Tree</option>
+      <option value="circle">Circular Ring</option>
+      <option value="concentric">Concentric Centrality</option>
+    </select>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <input type="search" id="graphSearchInput" class="form-control form-control-sm" style="width:165px;" placeholder="Highlight file..." />
+    <button type="button" id="graphFitBtn" class="btn btn-sm btn-outline-stone">Fit</button>
+    <button type="button" id="graphPngBtn" class="btn btn-sm btn-primary">Save PNG</button>
+  </div>
+</div>
+
+<div class="is-graph-workspace">
+  <div class="is-graph-stage">
+    <div id="dependencyCyCanvas" class="is-cy-canvas" data-project-id="{{ active_project.id }}"></div>
+    <div class="is-graph-legend">
+      <span><span class="is-legend-dot" style="background:#b84a27;"></span>Focus / Hub Module</span>
+      <span><span class="is-legend-dot" style="background:#9d2b2b;"></span>Direct Dependent / Cycle</span>
+      <span><span class="is-legend-dot" style="background:#a86414;"></span>Indirect Dependent</span>
+      <span><span class="is-legend-dot" style="background:#2c5e44;"></span>Upstream Dependency</span>
+      <span><span class="is-legend-dot" style="background:#5e574e;"></span>Standard Module</span>
+    </div>
+  </div>
+
+  <aside class="is-inspector-panel" id="graphNodeInspector">
+    <div class="fw-bold">Module Inspector</div>
+    <p class="small text-muted mb-0">
+      Click any node in the graph to isolate its immediate neighborhood and view fan-in, fan-out, complexity, and risk metrics.
+    </p>
+    <hr class="my-1" />
+    <div class="small">
+      <div class="mb-1"><strong>Nodes:</strong> {{ metrics.node_count }}</div>
+      <div class="mb-1"><strong>Local Edges:</strong> {{ metrics.edge_count }}</div>
+      <div class="mb-1"><strong>Density:</strong> {{ metrics.density }}</div>
+      <div><strong>Components:</strong> {{ metrics.connected_components }}</div>
+    </div>
+  </aside>
+</div>
+{% else %}
+<div class="is-empty"><p class="text-muted mb-0">Scan a project first to explore its dependency graph.</p></div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dependency_graph.js') }}"></script>
+{% endblock %}

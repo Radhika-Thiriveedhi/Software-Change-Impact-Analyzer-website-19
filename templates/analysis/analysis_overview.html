@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block title %}Analysis Overview{% endblock %}
+
+{% block content %}
+<div class="is-page-header">
+  <div>
+    <h1 class="is-page-title">Static Analysis Overview</h1>
+    <p class="is-page-subtitle">AST structure, module coupling, circular imports, and architectural health for your project.</p>
+  </div>
+  {% if active_project %}
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('graph.dependency_graph', project_id=active_project.id) }}" class="btn btn-outline-primary">Open Graph</a>
+    <a href="{{ url_for('impact.impact_analysis', project_id=active_project.id) }}" class="btn btn-primary">Simulate Impact</a>
+  </div>
+  {% endif %}
+</div>
+
+{% if active_project and overview %}
+<div class="is-context-bar">
+  <div class="d-flex align-items-center gap-2">
+    <span class="small fw-semibold text-muted">Active Project:</span>
+    <select class="form-select form-select-sm" style="width:auto;" data-project-switcher>
+      {% for p in projects %}
+        <option value="{{ p.id }}" {% if p.id == active_project.id %}selected{% endif %}>{{ p.name }} ({{ p.version_label }})</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('dependency.dependency_analysis', project_id=active_project.id) }}" class="btn btn-sm btn-outline-stone">Imports Table</a>
+    <a href="{{ url_for('dependency.function_analysis', project_id=active_project.id) }}" class="btn btn-sm btn-outline-stone">Functions</a>
+    <a href="{{ url_for('dependency.circular_dependencies', project_id=active_project.id) }}" class="btn btn-sm btn-outline-stone">Circular Imports</a>
+  </div>
+</div>
+
+<div class="is-kpi-grid">
+  <div class="is-kpi-card accent-sage">
+    <div class="is-kpi-label">Graph Nodes</div>
+    <div class="is-kpi-value">{{ overview.graph_metrics.node_count }}</div>
+    <div class="is-kpi-foot">Connected components: {{ overview.graph_metrics.connected_components }}</div>
+  </div>
+  <div class="is-kpi-card accent-terracotta">
+    <div class="is-kpi-label">Local Import Edges</div>
+    <div class="is-kpi-value">{{ overview.graph_metrics.edge_count }}</div>
+    <div class="is-kpi-foot">Density: {{ overview.graph_metrics.density }}</div>
+  </div>
+  <div class="is-kpi-card accent-ochre">
+    <div class="is-kpi-label">Average Risk Score</div>
+    <div class="is-kpi-value">{{ '%.1f'|format(overview.latest_analysis.avg_risk_score if overview.latest_analysis else 0) }}</div>
+    <div class="is-kpi-foot">{{ overview.hotspots | length }} hotspot module(s)</div>
+  </div>
+  <div class="is-kpi-card accent-crimson">
+    <div class="is-kpi-label">Circular Cycles</div>
+    <div class="is-kpi-value">{{ overview.cycles.cycle_count }}</div>
+    <div class="is-kpi-foot">{{ overview.cycles.cycle_nodes | length }} module(s) involved</div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="is-card h-100">
+      <div class="is-card-header"><span class="fw-bold">Top Hub Modules (By Fan-In &amp; Centrality)</span></div>
+      <div class="is-table-wrap">
+        <table class="is-table">
+          <thead>
+            <tr>
+              <th>File</th>
+              <th>Fan-In</th>
+              <th>Fan-Out</th>
+              <th>PageRank</th>
+              <th>Complexity</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in overview.graph_metrics.node_metrics[:10] %}
+            <tr>
+              <td class="is-mono"><a href="{{ url_for('dependency.file_analysis', project_id=active_project.id, file=m.file_path) }}">{{ m.file_path }}</a></td>
+              <td class="fw-bold">{{ m.in_degree }}</td>
+              <td>{{ m.out_degree }}</td>
+              <td class="is-mono small">{{ m.pagerank }}</td>
+              <td>{{ m.complexity }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="is-card h-100">
+      <div class="is-card-header"><span class="fw-bold">External &amp; Stdlib Footprint</span></div>
+      <div class="is-card-body">
+        {% set summary_meta = overview.latest_analysis.summary if overview.latest_analysis else {} %}
+        <div class="mb-3">
+          <div class="small fw-semibold text-muted mb-1">Standard Library Modules</div>
+          <div class="d-flex flex-wrap gap-1">
+            {% for mod in summary_meta.get('stdlib_modules', []) %}
+              <span class="is-badge badge-neutral is-mono">{{ mod }}</span>
+            {% else %}
+              <span class="small text-muted">None detected</span>
+            {% endfor %}
+          </div>
+        </div>
+        <div>
+          <div class="small fw-semibold text-muted mb-1">Third-Party / Unresolved Modules</div>
+          <div class="d-flex flex-wrap gap-1">
+            {% for mod in summary_meta.get('external_modules', []) %}
+              <span class="is-badge badge-medium is-mono">{{ mod }}</span>
+            {% else %}
+              <span class="small text-muted">None detected</span>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="is-empty">
+  <h5 class="fw-bold">No project analyzed yet</h5>
+  <p class="text-muted mb-3">Upload a Python `.zip` or try a built-in sample repository first.</p>
+  <a href="{{ url_for('main.index') }}" class="btn btn-primary">Go to Overview</a>
+</div>
+{% endif %}
+{% endblock %}

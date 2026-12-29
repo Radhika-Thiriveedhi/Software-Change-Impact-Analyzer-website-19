@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Create Project{% endblock %}
+
+{% block content %}
+<div class="is-page-header">
+  <div>
+    <h1 class="is-page-title">Register Python Project</h1>
+    <p class="is-page-subtitle">Scan a local directory on disk or instantiate a curated sample codebase.</p>
+  </div>
+  <a href="{{ url_for('upload.upload_project') }}" class="btn btn-outline-stone">Switch to ZIP Upload</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="is-card">
+      <div class="is-card-header"><span class="fw-bold">Scan Local Python Folder</span></div>
+      <div class="is-card-body">
+        <form method="post" action="{{ url_for('project.create_project') }}">
+          <input type="hidden" name="mode" value="local_path" />
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Project Name</label>
+            <input type="text" name="name" class="form-control" placeholder="e.g., Billing Service" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Version Label</label>
+            <input type="text" name="version_label" class="form-control" value="v1.0" placeholder="v1.0" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Local Directory Path</label>
+            <input type="text" name="local_path" class="form-control is-mono" placeholder="C:\path\to\python\project" required />
+            <div class="form-text">Excludes `venv`, `.git`, `__pycache__`, and `node_modules` automatically.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Description (optional)</label>
+            <textarea name="description" rows="2" class="form-control" placeholder="Brief summary of this snapshot..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Register &amp; Scan Project</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="is-card">
+      <div class="is-card-header"><span class="fw-bold">Instantiate Sample Project</span></div>
+      <div class="is-card-body">
+        <form method="post" action="{{ url_for('project.create_project') }}">
+          <input type="hidden" name="mode" value="sample" />
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Sample Codebase</label>
+            <select name="sample_key" class="form-select">
+              <option value="ecommerce_app">Ecommerce Backend (layered dependencies)</option>
+              <option value="student_portal">Student Portal (includes circular import demo)</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Version Tag</label>
+            <input type="text" name="version_label" class="form-control" value="v1.0" />
+          </div>
+          <button type="submit" class="btn btn-charcoal w-100">Clone &amp; Analyze Sample</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

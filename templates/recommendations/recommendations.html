@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Recommendations{% endblock %}
+
+{% block content %}
+<div class="is-page-header">
+  <div>
+    <h1 class="is-page-title">Testing &amp; Architecture Recommendations</h1>
+    <p class="is-page-subtitle">Prioritized testing order, cycle-breaking refactors, and decoupling actions tailored to your codebase.</p>
+  </div>
+  {% if active_project %}
+  <a href="{{ url_for('risk.risk_analysis', project_id=active_project.id) }}" class="btn btn-outline-stone">Risk Matrix</a>
+  {% endif %}
+</div>
+
+{% if active_project and overview %}
+<div class="is-context-bar">
+  <div class="d-flex align-items-center gap-2">
+    <span class="small fw-semibold text-muted">Project:</span>
+    <select class="form-select form-select-sm" style="width:auto;" data-project-switcher>
+      {% for p in projects %}
+        <option value="{{ p.id }}" {% if p.id == active_project.id %}selected{% endif %}>{{ p.name }} ({{ p.version_label }})</option>
+      {% endfor %}
+    </select>
+  </div>
+  <span class="small text-muted">{{ overview.recommendations | length }} actionable items</span>
+</div>
+
+<div class="row g-3">
+  {% for rec in overview.recommendations %}
+  <div class="col-md-6">
+    <div class="is-card h-100">
+      <div class="is-card-header">
+        <span class="is-badge {% if rec.priority == 'P0' %}badge-critical{% elif rec.priority == 'P1' %}badge-high{% elif rec.priority == 'P2' %}badge-medium{% else %}badge-low{% endif %}">{{ rec.priority }} · {{ rec.category }}</span>
+        <span class="is-mono small text-muted">{{ rec.target_file }}</span>
+      </div>
+      <div class="is-card-body">
+        <h6 class="fw-bold mb-2">{{ rec.title }}</h6>
+        <p class="small text-muted mb-2"><strong>Why:</strong> {{ rec.rationale }}</p>
+        <p class="small mb-0"><strong>Suggested Action:</strong> {{ rec.action }}</p>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="is-empty"><p class="text-muted mb-0">Scan a project to generate recommendations.</p></div>
+{% endif %}
+{% endblock %}

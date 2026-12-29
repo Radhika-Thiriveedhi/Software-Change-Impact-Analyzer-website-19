@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Reports &amp; Exports{% endblock %}
+
+{% block content %}
+<div class="is-page-header">
+  <div>
+    <h1 class="is-page-title">Reports &amp; Data Exports</h1>
+    <p class="is-page-subtitle">Generate ReportLab PDF impact dossiers, export Pandas CSV dependency matrices, or download JSON bundles.</p>
+  </div>
+</div>
+
+{% if projects %}
+<div class="is-card mb-4">
+  <div class="is-card-header"><span class="fw-bold">Generate New PDF Analysis Report</span></div>
+  <div class="is-card-body">
+    <form method="post" action="{{ url_for('report.generate_report') }}" class="row g-3 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold">Project Snapshot</label>
+        <select name="project_id" class="form-select" required>
+          {% for p in projects %}
+            <option value="{{ p.id }}" {% if active_project and p.id == active_project.id %}selected{% endif %}>{{ p.name }} ({{ p.version_label }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-5">
+        <label class="form-label small fw-semibold">Report Title (optional)</label>
+        <input type="text" name="title" class="form-control" placeholder="e.g., Release Readiness &amp; Impact Review" />
+      </div>
+      <div class="col-md-3 d-grid">
+        <button type="submit" class="btn btn-primary">Generate PDF Report</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+<div class="is-card">
+  <div class="is-card-header"><span class="fw-bold">Generated Reports Archive ({{ reports | length }})</span></div>
+  <div class="is-table-wrap">
+    <table class="is-table">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Project</th>
+          <th>Summary</th>
+          <th>Size</th>
+          <th>Created</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rep in reports %}
+        <tr>
+          <td class="fw-semibold">{{ rep.title }}</td>
+          <td>{{ rep.project_name }} ({{ rep.version_label }})</td>
+          <td class="small text-muted">{{ rep.summary_text }}</td>
+          <td class="small">{{ rep.file_size | format_bytes }}</td>
+          <td class="small text-muted">{{ rep.created_at }}</td>
+          <td class="text-end text-nowrap">
+            <a href="{{ url_for('report.report_preview', report_id=rep.id) }}" class="btn btn-sm btn-outline-stone">Preview</a>
+            <a href="{{ url_for('report.download_report', report_id=rep.id) }}" class="btn btn-sm btn-primary">Download PDF</a>
+            <form method="post" action="{{ url_for('report.delete_report', report_id=rep.id) }}" class="d-inline">
+              <button type="submit" class="btn btn-sm btn-outline-stone text-danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No reports generated yet. Select a project above to create a PDF report.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

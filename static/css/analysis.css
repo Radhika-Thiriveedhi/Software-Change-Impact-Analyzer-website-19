@@ -1,0 +1,101 @@
+/* AST analysis, source code viewer, circular chains, and impact propagation timeline */
+
+.is-code-viewer {
+  background-color: #1d1b18;
+  color: #ebe5d9;
+  border-radius: var(--is-radius);
+  overflow-x: auto;
+  font-family: var(--bs-font-monospace);
+  font-size: 0.81rem;
+  line-height: 1.55;
+  padding: 0.85rem 0;
+  max-height: 520px;
+}
+
+.is-code-line {
+  display: flex;
+  padding: 0 1rem;
+}
+
+.is-code-line:hover {
+  background-color: #2a2621;
+}
+
+.is-line-num {
+  width: 44px;
+  flex-shrink: 0;
+  color: #8b8273;
+  user-select: none;
+  text-align: right;
+  padding-right: 1rem;
+}
+
+.is-line-text {
+  white-space: pre;
+}
+
+/* Circular dependency chain badge flow */
+.is-cycle-chain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.65rem 0.85rem;
+  background-color: var(--is-crimson-soft);
+  border: 1px solid var(--is-crimson-border);
+  border-radius: var(--is-radius-sm);
+}
+
+.is-cycle-node {
+  background-color: #ffffff;
+  border: 1px solid var(--is-crimson-border);
+  color: var(--is-crimson);
+  font-family: var(--bs-font-monospace);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.22rem 0.55rem;
+  border-radius: 5px;
+}
+
+.is-cycle-arrow {
+  color: var(--is-crimson);
+  font-weight: 700;
+}
+
+/* Impact Propagation Chain */
+.is-prop-chain {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.is-prop-chip {
+  font-family: var(--bs-font-monospace);
+  font-size: 0.78rem;
+  padding: 0.16rem 0.48rem;
+  border-radius: 5px;
+  background-color: var(--is-surface-inset);
+  color: var(--is-ink);
+  border: 1px solid var(--is-border);
+}
+
+.is-prop-chip.is-root {
+  background-color: var(--is-terracotta-soft);
+  border-color: var(--is-terracotta-border);
+  color: var(--is-terracotta-hover);
+  font-weight: 600;
+}
+
+.is-risk-bar-track {
+  width: 100%;
+  height: 7px;
+  background-color: var(--is-surface-inset);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.is-risk-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+}

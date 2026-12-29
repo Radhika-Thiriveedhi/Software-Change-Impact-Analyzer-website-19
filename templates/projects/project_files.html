@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Project Files — {{ project.name }}{% endblock %}
+
+{% macro render_tree(node) %}
+  {% if node.type == 'dir' %}
+    <li class="is-tree-item">
+      <span class="is-tree-folder"><span class="tree-caret">▾</span> {{ node.name }}/</span>
+      {% if node.children %}
+        <ul class="is-tree-list">
+          {% for child in node.children %}
+            {{ render_tree(child) }}
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </li>
+  {% else %}
+    <li class="is-tree-item">
+      <a href="{{ url_for('dependency.file_analysis', project_id=project.id, file=node.path) }}" class="is-tree-file">
+        <span>·</span> {{ node.name }}
+      </a>
+    </li>
+  {% endif %}
+{% endmacro %}
+
+{% block content %}
+<div class="is-page-header">
+  <div>
+    <h1 class="is-page-title">{{ project.name }} — Structure &amp; Files</h1>
+    <p class="is-page-subtitle">Discovered Python modules, line counts, AST complexity, and fan-in / fan-out metrics.</p>
+  </div>
+  <a href="{{ url_for('project.project_details', project_id=project.id) }}" class="btn btn-outline-stone">Back to Project</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="is-card h-100">
+      <div class="is-card-header"><span class="fw-bold">Directory Explorer</span></div>
+      <div class="is-card-body">
+        <ul class="is-tree-root">
+          {{ render_tree(tree) }}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="is-card">
+      <div class="is-card-header">
+        <span class="fw-bold">Scanned Python Files ({{ files | length }})</span>
+        <input type="search" class="form-control form-control-sm" style="max-width:220px;" placeholder="Filter files..." data-table-filter="projectFilesTable" />
+      </div>
+      <div class="is-table-wrap">
+        <table class="is-table" id="projectFilesTable">
+          <thead>
+            <tr>
+              <th>Path</th>
+              <th>Module</th>
+              <th>Code LOC</th>
+              <th>Fns</th>
+              <th>Classes</th>
+              <th>Fan-In / Out</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for f in files %}
+            <tr>
+              <td class="is-mono"><a href="{{ url_for('dependency.file_analysis', project_id=project.id, file=f.relative_path) }}">{{ f.relative_path }}</a></td>
+              <td class="is-mono small text-muted">{{ f.module_name }}</td>
+              <td>{{ f.code_lines }}</td>
+              <td>{{ f.function_count }}</td>
+              <td>{{ f.class_count }}</td>
+              <td>{{ f.fan_in }} / {{ f.fan_out }}</td>
+              <td>
+                {% if f.syntax_valid %}
+                  <span class="is-badge badge-low">AST OK</span>
+                {% else %}
+                  <span class="is-badge badge-critical" title="{{ f.syntax_error }}">Syntax Error</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/projects.js') }}"></script>
+{% endblock %}

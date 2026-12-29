@@ -1,0 +1,38 @@
+/* Engineering data table styling */
+
+.is-table-wrap {
+  overflow-x: auto;
+}
+
+.is-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.is-table thead th {
+  background-color: var(--is-surface-alt);
+  color: var(--is-ink-secondary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--is-border);
+  white-space: nowrap;
+}
+
+.is-table tbody td {
+  padding: 0.72rem 0.9rem;
+  border-bottom: 1px solid var(--is-border);
+  vertical-align: middle;
+  color: var(--is-ink);
+}
+
+.is-table tbody tr:hover {
+  background-color: #faf8f3;
+}
+
+.is-table tbody tr:last-child td {
+  border-bottom: none;
+}

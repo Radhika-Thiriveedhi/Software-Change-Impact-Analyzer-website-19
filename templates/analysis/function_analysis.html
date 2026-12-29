@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Function &amp; Call Analysis{% endblock %}
+
+{% block content %}
+<div class="is-page-header">
+  <div>
+    <h1 class="is-page-title">Function &amp; Call Analysis</h1>
+    <p class="is-page-subtitle">AST-extracted functions, methods, signatures, call targets, and cyclomatic complexity across modules.</p>
+  </div>
+  {% if active_project %}
+  <a href="{{ url_for('graph.function_dependency_graph', project_id=active_project.id) }}" class="btn btn-primary">Open Function Call Graph</a>
+  {% endif %}
+</div>
+
+{% if active_project and overview %}
+<div class="is-context-bar">
+  <div class="d-flex align-items-center gap-2">
+    <span class="small fw-semibold text-muted">Project:</span>
+    <select class="form-select form-select-sm" style="width:auto;" data-project-switcher>
+      {% for p in projects %}
+        <option value="{{ p.id }}" {% if p.id == active_project.id %}selected{% endif %}>{{ p.name }} ({{ p.version_label }})</option>
+      {% endfor %}
+    </select>
+  </div>
+  <input type="search" class="form-control form-control-sm" style="max-width:250px;" placeholder="Search function or file..." data-table-filter="functionsTable" />
+</div>
+
+<div class="is-card">
+  <div class="is-table-wrap">
+    <table class="is-table" id="functionsTable">
+      <thead>
+        <tr>
+          <th>File</th>
+          <th>Function / Method</th>
+          <th>Parameters</th>
+          <th>Calls Referenced</th>
+          <th>Complexity</th>
+          <th>Lines</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for fn in overview.functions %}
+        <tr>
+          <td class="is-mono small"><a href="{{ url_for('dependency.file_analysis', project_id=active_project.id, file=fn.relative_path) }}">{{ fn.relative_path }}</a></td>
+          <td class="is-mono fw-semibold">{{ fn.qualified_name }}</td>
+          <td class="is-mono small text-muted">({{ fn.parameters | join(', ') }})</td>
+          <td class="is-mono small">{{ fn.calls[:5] | join(', ') }}{% if fn.calls | length > 5 %} (+{{ fn.calls | length - 5 }}){% endif %}</td>
+          <td>
+            <span class="is-badge {% if fn.complexity >= 8 %}badge-high{% elif fn.complexity >= 4 %}badge-medium{% else %}badge-low{% endif %}">{{ fn.complexity }}</span>
+          </td>
+          <td class="small text-muted is-mono">{{ fn.line_start }}–{{ fn.line_end }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No functions extracted.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="is-empty"><p class="text-muted mb-0">No project available.</p></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="is-page-header">
+  <div>
+    <h1 class="is-page-title">Engineering Dashboard</h1>
+    <p class="is-page-subtitle">Repository inventory, coupling density, high-risk modules, and historical analysis runs.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('comparison.compare_versions') }}" class="btn btn-outline-stone">Compare Versions</a>
+    <a href="{{ url_for('upload.upload_project') }}" class="btn btn-primary">Upload Project ZIP</a>
+  </div>
+</div>
+
+<!-- KPI Strip -->
+<div class="is-kpi-grid">
+  <div class="is-kpi-card accent-terracotta">
+    <div class="is-kpi-label">Total Projects Scanned</div>
+    <div class="is-kpi-value">{{ summary.total_projects }}</div>
+    <div class="is-kpi-foot">Active snapshots in SQLite</div>
+  </div>
+  <div class="is-kpi-card accent-sage">
+    <div class="is-kpi-label">Total Source Files</div>
+    <div class="is-kpi-value">{{ summary.total_files }}</div>
+    <div class="is-kpi-foot">Parsed `.py` modules via AST</div>
+  </div>
+  <div class="is-kpi-card accent-ochre">
+    <div class="is-kpi-label">Local Dependency Edges</div>
+    <div class="is-kpi-value">{{ summary.total_local_deps }}</div>
+    <div class="is-kpi-foot">Resolved internal imports</div>
+  </div>
+  <div class="is-kpi-card accent-crimson">
+    <div class="is-kpi-label">High-Risk Modules</div>
+    <div class="is-kpi-value">{{ summary.high_risk_modules }}</div>
+    <div class="is-kpi-foot">Score &ge; 50 (High / Critical)</div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <div class="is-card h-100">
+      <div class="is-card-header">
+        <span class="fw-bold">Module &amp; Dependency Footprint by Project</span>
+        <span class="small text-muted">Top 8 snapshots</span>
+      </div>
+      <div class="is-card-body">
+        <div id="dashboardCouplingChart" class="is-chart-box"></div>
+        <script id="dashboardChartData" type="application/json">{{ summary.chart_projects | tojson }}</script>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="is-card h-100">
+      <div class="is-card-header">
+        <span class="fw-bold">Recent PDF Reports</span>
+        <a href="{{ url_for('report.reports_list') }}" class="btn btn-sm btn-outline-stone">All Reports</a>
+      </div>
+      <div class="is-card-body">
+        {% if summary.recent_reports %}
+          <div class="list-group list-group-flush">
+            {% for rep in summary.recent_reports %}
+              <div class="list-group-item px-0 d-flex justify-content-between align-items-start gap-2">
+                <div>
+                  <div class="fw-semibold small">{{ rep.title }}</div>
+                  <div class="text-muted" style="font-size:0.78rem;">{{ rep.created_at }} · {{ rep.file_size | format_bytes }}</div>
+                </div>
+                <a href="{{ url_for('report.download_report', report_id=rep.id) }}" class="btn btn-sm btn-outline-stone">PDF</a>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="small text-muted mb-3">No PDF reports generated yet. Select a scanned project to export an architectural impact report.</p>
+          <a href="{{ url_for('report.reports_list') }}" class="btn btn-sm btn-outline-primary">Go to Report Generator</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Analysis History -->
+<div class="is-card">
+  <div class="is-card-header">
+    <span class="fw-bold">Recent Analysis History</span>
+    <a href="{{ url_for('history.analysis_history') }}" class="btn btn-sm btn-outline-stone">Compare History</a>
+  </div>
+  {% if summary.recent_analyses %}
+  <div class="is-table-wrap">
+    <table class="is-table">
+      <thead>
+        <tr>
+          <th>Run ID</th>
+          <th>Project</th>
+          <th>Type</th>
+          <th>Files</th>
+          <th>Local Deps</th>
+          <th>Cycles</th>
+          <th>Avg Risk</th>
+          <th>Timestamp</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in summary.recent_analyses %}
+        <tr>
+          <td class="is-mono">#{{ row.id }}</td>
+          <td><a href="{{ url_for('project.project_details', project_id=row.project_id) }}" class="fw-semibold">{{ row.project_name }} ({{ row.version_label }})</a></td>
+          <td><span class="is-badge badge-neutral">{{ row.analysis_type }}</span></td>
+          <td>{{ row.total_files }}</td>
+          <td>{{ row.local_dependencies }}</td>
+          <td>
+            {% if row.circular_count > 0 %}
+              <span class="is-badge badge-critical">{{ row.circular_count }} cycle(s)</span>
+            {% else %}
+              <span class="is-badge badge-low">0</span>
+            {% endif %}
+          </td>
+          <td class="fw-semibold">{{ '%.1f'|format(row.avg_risk_score) }}</td>
+          <td class="small text-muted">{{ row.created_at }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="is-card-body text-center text-muted py-4">
+      No analyses recorded yet. Upload a Python project ZIP or load a sample project from Overview.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

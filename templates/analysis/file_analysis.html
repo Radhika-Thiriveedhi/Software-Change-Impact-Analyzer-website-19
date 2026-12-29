@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% block title %}File Inspector{% endblock %}
+
+{% block content %}
+<div class="is-page-header">
+  <div>
+    <h1 class="is-page-title">Source File &amp; AST Inspector</h1>
+    <p class="is-page-subtitle">Inspect module imports, reverse dependents, AST classes/functions, and raw Python source lines.</p>
+  </div>
+  {% if active_project and selected_file %}
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('graph.file_dependency_graph', project_id=active_project.id, file=selected_file) }}" class="btn btn-outline-stone">File Neighborhood Graph</a>
+    <a href="{{ url_for('impact.impact_analysis', project_id=active_project.id, file=selected_file) }}" class="btn btn-primary">Simulate Change Impact</a>
+  </div>
+  {% endif %}
+</div>
+
+{% if active_project and files %}
+<div class="is-context-bar">
+  <form method="get" action="{{ url_for('dependency.file_analysis') }}" class="d-flex flex-wrap align-items-center gap-2 w-100">
+    <select name="project_id" class="form-select form-select-sm" style="width:auto;" onchange="this.form.submit()">
+      {% for p in projects %}
+        <option value="{{ p.id }}" {% if p.id == active_project.id %}selected{% endif %}>{{ p.name }} ({{ p.version_label }})</option>
+      {% endfor %}
+    </select>
+    <select name="file" class="form-select form-select-sm is-mono" style="max-width:360px;" onchange="this.form.submit()">
+      {% for f in files %}
+        <option value="{{ f.relative_path }}" {% if f.relative_path == selected_file %}selected{% endif %}>{{ f.relative_path }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-sm btn-outline-stone">Inspect</button>
+  </form>
+</div>
+
+{% if inspection %}
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <div class="is-card h-100">
+      <div class="is-card-header"><span class="fw-bold">Imports Used By This File ({{ inspection.imports_out | length }})</span></div>
+      <div class="is-card-body">
+        {% if inspection.imports_out %}
+          <ul class="list-unstyled mb-0 small">
+            {% for dep in inspection.imports_out %}
+              <li class="mb-2 pb-2 border-bottom d-flex justify-content-between align-items-center">
+                <span class="is-mono">
+                  L{{ dep.line_number }}:
+                  {% if dep.is_local and dep.target_path %}
+                    <a href="{{ url_for('dependency.file_analysis', project_id=active_project.id, file=dep.target_path) }}">{{ dep.target_path }}</a>
+                  {% else %}
+                    {{ dep.target_module }}
+                  {% endif %}
+                  {% if dep.imported_names %}<span class="text-muted">({{ dep.imported_names | join(', ') }})</span>{% endif %}
+                </span>
+                <span class="is-badge {% if dep.is_local %}badge-low{% else %}badge-neutral{% endif %}">{{ 'local' if dep.is_local else ('stdlib' if dep.is_stdlib else 'external') }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="small text-muted mb-0">No imports in this file (leaf module).</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="is-card h-100">
+      <div class="is-card-header"><span class="fw-bold">Direct Reverse Dependents ({{ inspection.imported_by | length }})</span></div>
+      <div class="is-card-body">
+        {% if inspection.imported_by %}
+          <ul class="list-unstyled mb-0 small">
+            {% for dep in inspection.imported_by %}
+              <li class="mb-2 pb-2 border-bottom d-flex justify-content-between align-items-center">
+                <span class="is-mono">
+                  <a href="{{ url_for('dependency.file_analysis', project_id=active_project.id, file=dep.source_path) }}">{{ dep.source_path }}</a>
+                  <span class="text-muted">at line {{ dep.line_number }}</span>
+                </span>
+                <span class="is-badge badge-high">Depends on this</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="small text-muted mb-0">No local modules directly import this file.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-5">
+    <div class="is-card h-100">
+      <div class="is-card-header"><span class="fw-bold">AST Symbols ({{ inspection.classes | length }} Classes, {{ inspection.functions | length }} Functions)</span></div>
+      <div class="is-card-body">
+        {% if inspection.classes %}
+          <div class="small fw-semibold text-muted mb-1">Classes</div>
+          {% for cls in inspection.classes %}
+            <div class="p-2 border rounded mb-2 small">
+              <strong class="is-mono">class {{ cls.name }}</strong>
+              {% if cls.base_classes %}<span class="text-muted">({{ cls.base_classes | join(', ') }})</span>{% endif %}
+              <div class="text-muted">Lines {{ cls.line_start }}–{{ cls.line_end }} · {{ cls.method_count }} method(s)</div>
+            </div>
+          {% endfor %}
+        {% endif %}
+        <div class="small fw-semibold text-muted mb-1 mt-2">Functions &amp; Methods</div>
+        {% for fn in inspection.functions %}
+          <div class="p-2 border rounded mb-2 small">
+            <div class="d-flex justify-content-between">
+              <strong class="is-mono">{{ fn.qualified_name }}({{ fn.parameters | join(', ') }})</strong>
+              <span class="is-badge badge-neutral">CC {{ fn.complexity }}</span>
+            </div>
+            {% if fn.calls %}
+              <div class="text-muted mt-1 is-mono" style="font-size:0.76rem;">Calls: {{ fn.calls[:6] | join(', ') }}</div>
+            {% endif %}
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0">No function definitions found.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="is-card">
+      <div class="is-card-header">
+        <span class="fw-bold is-mono">{{ inspection.file.relative_path }}</span>
+        <span class="small text-muted">{{ inspection.file.line_count }} lines · SHA {{ inspection.file.sha256_hash[:10] }}</span>
+      </div>
+      <div class="is-code-viewer">
+        {% for line in inspection.source_lines %}
+          <div class="is-code-line">
+            <span class="is-line-num">{{ loop.index }}</span>
+            <span class="is-line-text">{{ line }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% else %}
+<div class="is-empty"><p class="text-muted mb-0">No scanned Python files found.</p></div>
+{% endif %}
+{% endblock %}

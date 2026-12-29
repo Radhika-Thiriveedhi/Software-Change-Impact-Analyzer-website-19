@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Compare Project Versions{% endblock %}
+
+{% block content %}
+<div class="is-page-header">
+  <div>
+    <h1 class="is-page-title">Version-to-Version Comparison</h1>
+    <p class="is-page-subtitle">Compare old and new Python codebase releases to detect added/deleted/modified files, AST symbol diffs, and affected modules.</p>
+  </div>
+  <form method="post" action="{{ url_for('comparison.compare_sample_demo') }}">
+    <button type="submit" class="btn btn-sage">Run Built-in Ecommerce v1 vs v2 Demo</button>
+  </form>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="is-card h-100">
+      <div class="is-card-header"><span class="fw-bold">Compare Existing Project Snapshots</span></div>
+      <div class="is-card-body">
+        {% if projects | length >= 2 %}
+        <form method="post" action="{{ url_for('comparison.compare_versions') }}">
+          <input type="hidden" name="mode" value="existing" />
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Baseline Version (Old)</label>
+            <select name="base_project_id" class="form-select" required>
+              {% for p in projects %}
+                <option value="{{ p.id }}" {% if loop.index == 2 %}selected{% endif %}>#{{ p.id }} · {{ p.name }} ({{ p.version_label }}) — {{ p.file_count }} files</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Target Version (New)</label>
+            <select name="target_project_id" class="form-select" required>
+              {% for p in projects %}
+                <option value="{{ p.id }}" {% if loop.first %}selected{% endif %}>#{{ p.id }} · {{ p.name }} ({{ p.version_label }}) — {{ p.file_count }} files</option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Compare Selected Versions</button>
+        </form>
+        {% else %}
+        <p class="small text-muted mb-3">
+          You currently have {{ projects | length }} registered project(s). Upload a second version ZIP, or use the built-in Ecommerce v1 vs v2 demo above.
+        </p>
+        <form method="post" action="{{ url_for('comparison.compare_sample_demo') }}">
+          <button type="submit" class="btn btn-outline-primary">Create &amp; Compare Sample v1 vs v2</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="is-card h-100">
+      <div class="is-card-header"><span class="fw-bold">Upload Old &amp; New ZIP Pair Directly</span></div>
+      <div class="is-card-body">
+        <form method="post" action="{{ url_for('comparison.compare_versions') }}" enctype="multipart/form-data">
+          <input type="hidden" name="mode" value="upload_pair" />
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Project Name</label>
+            <input type="text" name="project_name" class="form-control" placeholder="e.g., Inventory Service" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Old Version Archive (.zip)</label>
+            <input type="file" name="old_zip" accept=".zip" class="form-control" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">New Version Archive (.zip)</label>
+            <input type="file" name="new_zip" accept=".zip" class="form-control" required />
+          </div>
+          <button type="submit" class="btn btn-charcoal w-100">Extract Both &amp; Compare Diff + Impact</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Server Error{% endblock %}
+
+{% block content %}
+<div class="is-empty my-5">
+  <span class="is-badge badge-critical mb-2">500</span>
+  <h2 class="is-serif fw-bold mb-2">Unexpected analysis error</h2>
+  <p class="text-muted mb-4">An unexpected issue occurred while processing your request. Please retry or return to the dashboard.</p>
+  <a href="{{ url_for('dashboard.dashboard') }}" class="btn btn-primary">Open Dashboard</a>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Upload Python Project{% endblock %}
+
+{% block content %}
+<div class="is-page-header">
+  <div>
+    <h1 class="is-page-title">Upload Python Project Archive</h1>
+    <p class="is-page-subtitle">Upload a `.zip` package for safe path-validated extraction and non-executing AST dependency analysis.</p>
+  </div>
+  <a href="{{ url_for('project.list_projects') }}" class="btn btn-outline-stone">Browse Existing Projects</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="is-card">
+      <div class="is-card-header"><span class="fw-bold">ZIP Archive Upload</span></div>
+      <div class="is-card-body">
+        <form id="zipUploadForm" method="post" action="{{ url_for('upload.upload_project') }}" enctype="multipart/form-data">
+          <div id="zipDropZone" class="is-quick-drop mb-3">
+            <div class="fw-bold mb-1">Drop a Python project `.zip` here or click to browse</div>
+            <div id="selectedZipLabel" class="small text-muted">Max 50 MB · Zip-Slip &amp; symlink protection enabled</div>
+            <input type="file" name="project_zip" id="projectZipInput" accept=".zip" class="d-none" required />
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-8">
+              <label class="form-label fw-semibold">Project Name</label>
+              <input type="text" name="project_name" id="projectNameInput" class="form-control" placeholder="e.g., Order Service" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Version Label</label>
+              <input type="text" name="version_label" class="form-control" value="v1.0" placeholder="v1.0" />
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Notes / Description</label>
+            <textarea name="description" rows="2" class="form-control" placeholder="Optional notes about this release or branch..."></textarea>
+          </div>
+
+          <button type="submit" id="zipSubmitBtn" class="btn btn-primary w-100">Extract &amp; Run AST Dependency Scan</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="is-card">
+      <div class="is-card-header"><span class="fw-bold">Safe Extraction Rules</span></div>
+      <div class="is-card-body small text-secondary">
+        <ul class="ps-3 mb-0">
+          <li class="mb-2"><strong>Zero Execution:</strong> Source files are parsed purely via Python's `ast` module. Nothing is imported or executed.</li>
+          <li class="mb-2"><strong>Traversal Defense:</strong> Archive entries containing `../`, drive prefixes, or symlinks are blocked prior to extraction.</li>
+          <li class="mb-2"><strong>Automatic Filtering:</strong> Virtual environments (`venv`, `.venv`), `.git`, `__pycache__`, `node_modules`, and `site-packages` are automatically skipped.</li>
+          <li><strong>Single-Root Unwrapping:</strong> GitHub-style wrapper folders (e.g. `repo-main/`) are cleanly unwrapped so module resolution stays accurate.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}

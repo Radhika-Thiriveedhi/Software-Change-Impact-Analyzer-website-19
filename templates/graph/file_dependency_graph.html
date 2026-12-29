@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}File Dependency Graph{% endblock %}
+
+{% block content %}
+<div class="is-page-header">
+  <div>
+    <h1 class="is-page-title">Single-File Neighborhood Graph</h1>
+    <p class="is-page-subtitle">Isolates what a chosen module imports alongside all direct and indirect reverse dependents.</p>
+  </div>
+  {% if active_project %}
+  <a href="{{ url_for('graph.dependency_graph', project_id=active_project.id) }}" class="btn btn-outline-stone">Full Project Graph</a>
+  {% endif %}
+</div>
+
+{% if active_project and files %}
+<div class="is-context-bar">
+  <form method="get" action="{{ url_for('graph.file_dependency_graph') }}" class="d-flex flex-wrap align-items-center gap-2">
+    <select name="project_id" class="form-select form-select-sm" style="width:auto;" onchange="this.form.submit()">
+      {% for p in projects %}
+        <option value="{{ p.id }}" {% if p.id == active_project.id %}selected{% endif %}>{{ p.name }} ({{ p.version_label }})</option>
+      {% endfor %}
+    </select>
+    <select name="file" class="form-select form-select-sm is-mono" style="max-width:340px;" onchange="this.form.submit()">
+      {% for f in files %}
+        <option value="{{ f.relative_path }}" {% if f.relative_path == selected_file %}selected{% endif %}>{{ f.relative_path }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-sm btn-primary">Focus Module</button>
+  </form>
+</div>
+
+<div class="is-graph-workspace">
+  <div class="is-graph-stage">
+    <div id="dependencyCyCanvas" class="is-cy-canvas" data-project-id="{{ active_project.id }}" data-neighborhood="1" data-focus-file="{{ selected_file }}"></div>
+    <div class="is-graph-legend">
+      <span><span class="is-legend-dot" style="background:#b84a27;"></span>Focused Module</span>
+      <span><span class="is-legend-dot" style="background:#9d2b2b;"></span>Direct Dependents ({{ neighborhood.direct_dependents | length }})</span>
+      <span><span class="is-legend-dot" style="background:#a86414;"></span>Indirect Dependents ({{ neighborhood.indirect_dependents | length }})</span>
+      <span><span class="is-legend-dot" style="background:#2c5e44;"></span>Imports Used ({{ neighborhood.outgoing | length }})</span>
+    </div>
+  </div>
+
+  <aside class="is-inspector-panel" id="graphNodeInspector">
+    <h6 class="fw-bold is-mono mb-1">{{ selected_file }}</h6>
+    <div class="small">
+      <div class="fw-semibold mt-2 mb-1">Direct Dependents</div>
+      <div class="is-mono text-muted">{{ neighborhood.direct_dependents | join(', ') or 'None' }}</div>
+      <div class="fw-semibold mt-3 mb-1">Indirect Dependents</div>
+      <div class="is-mono text-muted">{{ neighborhood.indirect_dependents | join(', ') or 'None' }}</div>
+      <div class="fw-semibold mt-3 mb-1">Imports Used</div>
+      <div class="is-mono text-muted">{{ neighborhood.outgoing | join(', ') or 'None' }}</div>
+    </div>
+  </aside>
+</div>
+{% else %}
+<div class="is-empty"><p class="text-muted mb-0">No scanned files available.</p></div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dependency_graph.js') }}"></script>
+{% endblock %}

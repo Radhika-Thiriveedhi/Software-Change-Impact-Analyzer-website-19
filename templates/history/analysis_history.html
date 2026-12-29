@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Analysis History{% endblock %}
+
+{% block content %}
+<div class="is-page-header">
+  <div>
+    <h1 class="is-page-title">Analysis History &amp; Trend Comparison</h1>
+    <p class="is-page-subtitle">Track how dependency edges, circular imports, and risk scores evolve across snapshots.</p>
+  </div>
+</div>
+
+<!-- Compare two historical analysis runs -->
+{% if history | length >= 2 %}
+<div class="is-card mb-4">
+  <div class="is-card-header"><span class="fw-bold">Compare Two Historical Runs</span></div>
+  <div class="is-card-body">
+    <form method="get" action="{{ url_for('history.analysis_history') }}" class="row g-2 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label small fw-semibold">Earlier Run (Baseline)</label>
+        <select name="first_id" class="form-select form-select-sm">
+          {% for h in history %}
+            <option value="{{ h.id }}" {% if first_id == h.id or (not first_id and loop.index == 2) %}selected{% endif %}>#{{ h.id }} · {{ h.project_name }} ({{ h.version_label }}) — {{ h.created_at }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-5">
+        <label class="form-label small fw-semibold">Later Run (Current)</label>
+        <select name="second_id" class="form-select form-select-sm">
+          {% for h in history %}
+            <option value="{{ h.id }}" {% if second_id == h.id or (not second_id and loop.first) %}selected{% endif %}>#{{ h.id }} · {{ h.project_name }} ({{ h.version_label }}) — {{ h.created_at }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 d-grid">
+        <button type="submit" class="btn btn-sm btn-primary">Compare Runs</button>
+      </div>
+    </form>
+
+    {% if delta_comparison %}
+    <div class="row g-2 mt-3">
+      {% set d = delta_comparison.deltas %}
+      <div class="col-md-2"><div class="p-2 border rounded bg-light small"><strong>Files Δ:</strong> {{ d.files }}</div></div>
+      <div class="col-md-2"><div class="p-2 border rounded bg-light small"><strong>Local Deps Δ:</strong> {{ d.local_dependencies }}</div></div>
+      <div class="col-md-2"><div class="p-2 border rounded bg-light small"><strong>Functions Δ:</strong> {{ d.functions }}</div></div>
+      <div class="col-md-2"><div class="p-2 border rounded bg-light small"><strong>Cycles Δ:</strong> {{ d.circular_count }}</div></div>
+      <div class="col-md-2"><div class="p-2 border rounded bg-light small"><strong>High Risk Δ:</strong> {{ d.high_risk_count }}</div></div>
+      <div class="col-md-2"><div class="p-2 border rounded bg-light small"><strong>Avg Risk Δ:</strong> {{ d.avg_risk_score }}</div></div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<div class="is-card">
+  <div class="is-card-header">
+    <span class="fw-bold">Recorded Analysis Executions ({{ history | length }})</span>
+  </div>
+  <div class="is-table-wrap">
+    <table class="is-table">
+      <thead>
+        <tr>
+          <th>Run</th>
+          <th>Project</th>
+          <th>Type</th>
+          <th>Files</th>
+          <th>Local Deps</th>
+          <th>Functions</th>
+          <th>Cycles</th>
+          <th>High Risk</th>
+          <th>Avg Risk</th>
+          <th>Timestamp</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in history %}
+        <tr>
+          <td class="is-mono">#{{ row.id }}</td>
+          <td><a href="{{ url_for('project.project_details', project_id=row.project_id) }}" class="fw-semibold">{{ row.project_name }} ({{ row.version_label }})</a></td>
+          <td><span class="is-badge badge-neutral">{{ row.analysis_type }}</span></td>
+          <td>{{ row.total_files }}</td>
+          <td>{{ row.local_dependencies }}</td>
+          <td>{{ row.total_functions }}</td>
+          <td>{{ row.circular_count }}</td>
+          <td>{{ row.high_risk_count }}</td>
+          <td class="fw-semibold">{{ '%.1f'|format(row.avg_risk_score) }}</td>
+          <td class="small text-muted">{{ row.created_at }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="10" class="text-center text-muted py-4">No analysis executions recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

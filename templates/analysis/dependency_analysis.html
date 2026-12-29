@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Dependency Analysis{% endblock %}
+
+{% block content %}
+<div class="is-page-header">
+  <div>
+    <h1 class="is-page-title">Module Dependency Analysis</h1>
+    <p class="is-page-subtitle">AST-extracted import relationships resolved across local packages, standard library, and external modules.</p>
+  </div>
+  {% if active_project %}
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('report.export_csv', project_id=active_project.id) }}" class="btn btn-outline-stone">Export CSV</a>
+    <a href="{{ url_for('graph.dependency_graph', project_id=active_project.id) }}" class="btn btn-primary">View Interactive Graph</a>
+  </div>
+  {% endif %}
+</div>
+
+{% if active_project and overview %}
+<div class="is-context-bar">
+  <div class="d-flex align-items-center gap-2">
+    <span class="small fw-semibold text-muted">Project:</span>
+    <select class="form-select form-select-sm" style="width:auto;" data-project-switcher>
+      {% for p in projects %}
+        <option value="{{ p.id }}" {% if p.id == active_project.id %}selected{% endif %}>{{ p.name }} ({{ p.version_label }})</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="d-flex flex-wrap gap-2 align-items-center">
+    <div class="btn-group btn-group-sm" role="group">
+      <button type="button" class="btn btn-outline-stone active" data-dep-scope="all">All ({{ overview.dependencies | length }})</button>
+      <button type="button" class="btn btn-outline-stone" data-dep-scope="local">Local ({{ overview.local_dependencies | length }})</button>
+      <button type="button" class="btn btn-outline-stone" data-dep-scope="external">External / Stdlib ({{ overview.external_dependencies | length }})</button>
+      <button type="button" class="btn btn-outline-stone" data-dep-scope="circular">Circular</button>
+    </div>
+    <input type="search" class="form-control form-control-sm" style="width:200px;" placeholder="Search module..." data-table-filter="dependenciesTable" />
+  </div>
+</div>
+
+<div class="is-card">
+  <div class="is-table-wrap">
+    <table class="is-table" id="dependenciesTable">
+      <thead>
+        <tr>
+          <th>Source File</th>
+          <th>Target Module / File</th>
+          <th>Import Type</th>
+          <th>Imported Symbols</th>
+          <th>Line</th>
+          <th>Classification</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for dep in overview.dependencies %}
+        <tr data-kind="{{ 'local' if dep.is_local else 'external' }}" data-circular="{{ 1 if dep.is_circular else 0 }}">
+          <td class="is-mono"><a href="{{ url_for('dependency.file_analysis', project_id=active_project.id, file=dep.source_path) }}">{{ dep.source_path }}</a></td>
+          <td class="is-mono">
+            {% if dep.is_local and dep.target_path %}
+              <a href="{{ url_for('dependency.file_analysis', project_id=active_project.id, file=dep.target_path) }}">{{ dep.target_path }}</a>
+            {% else %}
+              <span class="text-muted">{{ dep.target_module }}</span>
+            {% endif %}
+          </td>
+          <td><span class="is-badge badge-neutral">{{ dep.import_type }}</span></td>
+          <td class="is-mono small">{{ dep.imported_names | join(', ') if dep.imported_names else '—' }}</td>
+          <td class="is-mono small">L{{ dep.line_number }}</td>
+          <td>
+            {% if dep.is_circular %}
+              <span class="is-badge badge-critical">Circular Local</span>
+            {% elif dep.is_local %}
+              <span class="is-badge badge-low">Local Resolved</span>
+            {% elif dep.is_stdlib %}
+              <span class="is-badge badge-neutral">Stdlib</span>
+            {% else %}
+              <span class="is-badge badge-medium">External / Unresolved</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No import statements found in this project.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="is-empty"><p class="text-muted mb-0">No project available to inspect.</p></div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/analysis.js') }}"></script>
+{% endblock %}

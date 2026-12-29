@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+{% block title %}Change Impact Analyzer{% endblock %}
+
+{% block content %}
+<div class="is-page-header">
+  <div>
+    <h1 class="is-page-title">Change Impact Analyzer</h1>
+    <p class="is-page-subtitle">
+      Select modified Python module(s) to trace direct dependencies, indirect downstream propagation, and caller functions.
+    </p>
+  </div>
+  {% if active_project %}
+  <a href="{{ url_for('graph.dependency_graph', project_id=active_project.id) }}" class="btn btn-outline-stone">Full Graph View</a>
+  {% endif %}
+</div>
+
+{% if active_project and files %}
+<div class="is-card mb-4">
+  <div class="is-card-header"><span class="fw-bold">Select Modified Source File(s)</span></div>
+  <div class="is-card-body">
+    <form method="post" action="{{ url_for('impact.impact_analysis') }}" class="row g-3 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label fw-semibold small">Project Snapshot</label>
+        <select name="project_id" class="form-select" data-project-switcher>
+          {% for p in projects %}
+            <option value="{{ p.id }}" {% if p.id == active_project.id %}selected{% endif %}>{{ p.name }} ({{ p.version_label }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-5">
+        <label class="form-label fw-semibold small">Modified Python File(s) (Ctrl/Cmd+Click for multiple)</label>
+        <select name="target_files" class="form-select is-mono" multiple size="4" required>
+          {% for f in files %}
+            <option value="{{ f.relative_path }}" {% if f.relative_path in selected_files %}selected{% endif %}>
+              {{ f.relative_path }} (fan-in: {{ f.fan_in }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label fw-semibold small">Target Function (optional)</label>
+        <input type="text" name="target_function" value="{{ target_function }}" class="form-control is-mono" placeholder="e.g. get_connection" />
+      </div>
+      <div class="col-md-2 d-grid">
+        <button type="submit" class="btn btn-primary">Analyze Impact</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if simulation %}
+{% set imp = simulation.impact %}
+<div class="is-kpi-grid">
+  <div class="is-kpi-card accent-terracotta">
+    <div class="is-kpi-label">Modified File(s)</div>
+    <div class="is-kpi-value">{{ imp.target_files | length }}</div>
+    <div class="is-kpi-foot is-mono">{{ imp.target_files | join(', ') }}</div>
+  </div>
+  <div class="is-kpi-card accent-crimson">
+    <div class="is-kpi-label">Direct Dependents</div>
+    <div class="is-kpi-value">{{ imp.summary.direct_count }}</div>
+    <div class="is-kpi-foot">Import target directly (1 hop)</div>
+  </div>
+  <div class="is-kpi-card accent-ochre">
+    <div class="is-kpi-label">Indirect Dependents</div>
+    <div class="is-kpi-value">{{ imp.summary.indirect_count }}</div>
+    <div class="is-kpi-foot">Transitive downstream (2+ hops)</div>
+  </div>
+  <div class="is-kpi-card accent-sage">
+    <div class="is-kpi-label">Blast Radius</div>
+    <div class="is-kpi-value">{{ imp.blast_radius_pct }}%</div>
+    <div class="is-kpi-foot">{{ imp.summary.affected_function_count }} caller function(s) linked</div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <div class="is-card h-100">
+      <div class="is-card-header">
+        <span class="fw-bold">Blast-Radius Propagation Graph</span>
+        <button type="button" id="impactFitBtn" class="btn btn-sm btn-outline-stone">Fit Graph</button>
+      </div>
+      <div class="is-cy-canvas" id="impactCyCanvas" style="height:420px;"></div>
+      <div class="is-graph-legend">
+        <span><span class="is-legend-dot" style="background:#b84a27;"></span>Modified File</span>
+        <span><span class="is-legend-dot" style="background:#9d2b2b;"></span>Direct Dependent (1 hop)</span>
+        <span><span class="is-legend-dot" style="background:#a86414;"></span>Indirect Downstream (2+ hops)</span>
+        <span><span class="is-legend-dot" style="background:#5e574e;"></span>Unaffected</span>
+      </div>
+      <script id="impactCytoscapePayload" type="application/json">{{ simulation.cytoscape | tojson }}</script>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="is-card h-100">
+      <div class="is-card-header"><span class="fw-bold">Recommended Testing Order</span></div>
+      <div class="is-card-body">
+        <p class="small text-muted mb-3">
+          Static impact highlights modules that depend on modified code and should be reviewed or tested—it does not guarantee a runtime failure.
+        </p>
+        {% for rec in simulation.testing_recommendations %}
+          <div class="p-3 border rounded mb-2 bg-light">
+            <span class="is-badge {% if rec.priority == 'P0' %}badge-critical{% else %}badge-high{% endif %} mb-1">{{ rec.priority }} · {{ rec.category }}</span>
+            <div class="fw-semibold small">{{ rec.title }}</div>
+            <div class="small text-muted">{{ rec.rationale }}</div>
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0">No downstream dependents require regression testing for this leaf file.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Affected Modules Table -->
+<div class="is-card mb-4">
+  <div class="is-card-header"><span class="fw-bold">Potentially Affected Modules ({{ imp.impact_records | length }})</span></div>
+  <div class="is-table-wrap">
+    <table class="is-table">
+      <thead>
+        <tr>
+          <th>Affected File</th>
+          <th>Impact Type</th>
+          <th>Distance</th>
+          <th>Propagation Chain</th>
+          <th>Reason &amp; Referenced Symbols</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rec in imp.impact_records %}
+        <tr>
+          <td class="is-mono fw-semibold"><a href="{{ url_for('dependency.file_analysis', project_id=active_project.id, file=rec.affected_file_path) }}">{{ rec.affected_file_path }}</a></td>
+          <td>
+            <span class="is-badge {% if rec.impact_level == 'direct' %}badge-critical{% else %}badge-medium{% endif %}">{{ rec.impact_level | upper }}</span>
+          </td>
+          <td>{{ rec.distance }} hop(s)</td>
+          <td>
+            <div class="is-prop-chain">
+              {% for step in rec.propagation_path %}
+                <span class="is-prop-chip {% if loop.first %}is-root{% endif %}">{{ step }}</span>
+                {% if not loop.last %}<span class="text-muted">→</span>{% endif %}
+              {% endfor %}
+            </div>
+          </td>
+          <td class="small text-secondary">{{ rec.reason }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center text-muted py-4">No other local files import the selected file(s).</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if imp.affected_functions %}
+<div class="is-card">
+  <div class="is-card-header"><span class="fw-bold">Function-Level Callers Affected ({{ imp.affected_functions | length }})</span></div>
+  <div class="is-table-wrap">
+    <table class="is-table">
+      <thead>
+        <tr>
+          <th>Caller File</th>
+          <th>Caller Function</th>
+          <th>Line</th>
+          <th>Invokes Symbol In Target</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for fc in imp.affected_functions %}
+        <tr>
+          <td class="is-mono">{{ fc.caller_file }}</td>
+          <td class="is-mono fw-semibold">{{ fc.caller_function }}</td>
+          <td class="is-mono small">L{{ fc.line_start }}</td>
+          <td class="is-mono">{{ fc.callee_function }} ({{ fc.callee_file }})</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endif %}
+{% else %}
+<div class="is-empty"><p class="text-muted mb-0">Upload or scan a project first to simulate change impact.</p></div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dependency_graph.js') }}"></script>
+<script src="{{ url_for('static', filename='js/impact.js') }}"></script>
+{% endblock %}

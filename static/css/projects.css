@@ -1,0 +1,73 @@
+/* Project cards, directory explorer tree, and metadata pills */
+
+.is-project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.15rem;
+}
+
+.is-project-card {
+  background-color: var(--is-surface);
+  border: 1px solid var(--is-border);
+  border-radius: var(--is-radius);
+  padding: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.is-project-card:hover {
+  border-color: var(--is-terracotta-border);
+  box-shadow: var(--is-shadow);
+}
+
+.is-stat-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.75rem 0;
+}
+
+.is-stat-pill {
+  background-color: var(--is-surface-inset);
+  color: var(--is-ink-secondary);
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+/* Directory Tree Explorer */
+.is-tree-root,
+.is-tree-list {
+  list-style: none;
+  padding-left: 1rem;
+  margin: 0;
+}
+
+.is-tree-root {
+  padding-left: 0;
+}
+
+.is-tree-item {
+  padding: 0.22rem 0;
+}
+
+.is-tree-folder {
+  font-weight: 600;
+  color: var(--is-ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.is-tree-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--bs-font-monospace);
+  font-size: 0.83rem;
+  color: var(--is-terracotta-hover);
+}

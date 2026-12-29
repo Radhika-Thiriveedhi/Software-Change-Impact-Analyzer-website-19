@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% block title %}{{ overview.project.name }}{% endblock %}
+
+{% block content %}
+{% set proj = overview.project %}
+<div class="is-page-header">
+  <div>
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <h1 class="is-page-title">{{ proj.name }}</h1>
+      <span class="is-badge badge-neutral">{{ proj.version_label }}</span>
+    </div>
+    <p class="is-page-subtitle">{{ proj.description or 'Python static dependency & change impact profile.' }}</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <form method="post" action="{{ url_for('scan.run_scan', project_id=proj.id) }}">
+      <button type="submit" class="btn btn-outline-stone">Re-Scan AST</button>
+    </form>
+    <a href="{{ url_for('project.project_files', project_id=proj.id) }}" class="btn btn-outline-stone">Directory Tree</a>
+    <a href="{{ url_for('graph.dependency_graph', project_id=proj.id) }}" class="btn btn-outline-primary">Dependency Graph</a>
+    <a href="{{ url_for('impact.impact_analysis', project_id=proj.id) }}" class="btn btn-primary">Simulate Impact</a>
+  </div>
+</div>
+
+<!-- Metrics Strip -->
+<div class="is-kpi-grid">
+  <div class="is-kpi-card accent-sage">
+    <div class="is-kpi-label">Python Modules</div>
+    <div class="is-kpi-value">{{ proj.file_count }}</div>
+    <div class="is-kpi-foot">{{ proj.total_loc }} total lines</div>
+  </div>
+  <div class="is-kpi-card accent-terracotta">
+    <div class="is-kpi-label">Local Imports</div>
+    <div class="is-kpi-value">{{ overview.local_dependencies | length }}</div>
+    <div class="is-kpi-foot">{{ overview.external_dependencies | length }} stdlib / external</div>
+  </div>
+  <div class="is-kpi-card accent-ochre">
+    <div class="is-kpi-label">Functions &amp; Classes</div>
+    <div class="is-kpi-value">{{ proj.total_functions }} / {{ proj.total_classes }}</div>
+    <div class="is-kpi-foot">AST-extracted symbols</div>
+  </div>
+  <div class="is-kpi-card accent-crimson">
+    <div class="is-kpi-label">Circular Cycles</div>
+    <div class="is-kpi-value">{{ overview.cycles.cycle_count }}</div>
+    <div class="is-kpi-foot">{{ overview.hotspots | length }} hotspot module(s)</div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+    <div class="is-card">
+      <div class="is-card-header">
+        <span class="fw-bold">Module Risk &amp; Coupling Matrix</span>
+        <a href="{{ url_for('risk.risk_analysis', project_id=proj.id) }}" class="btn btn-sm btn-outline-stone">Full Risk Breakdown</a>
+      </div>
+      <div class="is-table-wrap">
+        <table class="is-table">
+          <thead>
+            <tr>
+              <th>Module</th>
+              <th>Risk</th>
+              <th>Fan-In</th>
+              <th>Fan-Out</th>
+              <th>Complexity</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in overview.risk_results %}
+            <tr>
+              <td class="is-mono fw-semibold">
+                <a href="{{ url_for('dependency.file_analysis', project_id=proj.id, file=r.file_path) }}">{{ r.file_path }}</a>
+              </td>
+              <td>
+                <span class="is-badge {{ r.risk_level | risk_badge }}">{{ '%.1f'|format(r.risk_score) }} · {{ r.risk_level }}</span>
+              </td>
+              <td>{{ r.fan_in }}</td>
+              <td>{{ r.fan_out }}</td>
+              <td>{{ r.complexity_score }}</td>
+              <td>
+                <a href="{{ url_for('impact.impact_analysis', project_id=proj.id, file=r.file_path) }}" class="btn btn-sm btn-outline-primary">Blast Radius</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="is-card mb-3">
+      <div class="is-card-header"><span class="fw-bold">Export &amp; Reporting</span></div>
+      <div class="is-card-body d-grid gap-2">
+        <form method="post" action="{{ url_for('report.generate_report') }}">
+          <input type="hidden" name="project_id" value="{{ proj.id }}" />
+          <button type="submit" class="btn btn-primary w-100">Generate PDF Report</button>
+        </form>
+        <a href="{{ url_for('report.export_csv', project_id=proj.id) }}" class="btn btn-outline-stone">Download Dependencies CSV</a>
+        <a href="{{ url_for('report.export_json', project_id=proj.id) }}" class="btn btn-outline-stone">Download Analysis JSON</a>
+      </div>
+    </div>
+
+    <div class="is-card">
+      <div class="is-card-header"><span class="fw-bold">Top Recommendations</span></div>
+      <div class="is-card-body">
+        {% for rec in overview.recommendations[:4] %}
+          <div class="mb-3 pb-2 border-bottom">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="is-badge {% if rec.priority == 'P0' %}badge-critical{% elif rec.priority == 'P1' %}badge-high{% else %}badge-neutral{% endif %}">{{ rec.priority }} · {{ rec.category }}</span>
+            </div>
+            <div class="small fw-semibold">{{ rec.title }}</div>
+            <div class="small text-muted">{{ rec.action }}</div>
+          </div>
+        {% endfor %}
+        <a href="{{ url_for('risk.recommendations', project_id=proj.id) }}" class="small fw-semibold">View all recommendations →</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
