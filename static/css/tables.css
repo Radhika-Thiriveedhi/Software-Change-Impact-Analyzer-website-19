@@ -36,3 +36,7 @@
 .is-table tbody tr:last-child td {
   border-bottom: none;
 }
+
+.is-table tbody tr:focus-within {
+  background-color: #fbfaf7;
+}
