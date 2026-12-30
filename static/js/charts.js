@@ -1,11 +1,25 @@
-/* Warm-palette SVG chart helpers (Strictly Zero Blue) */
+/* Warm-palette SVG chart helpers using safe DOM APIs (Zero innerHTML, Strictly Zero Blue) */
 
 window.ImpactCharts = {
+  _svgEl(tag, attrs = {}, text = '') {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, String(v)));
+    if (text) node.textContent = text;
+    return node;
+  },
+
+  _emptyMsg(el, text) {
+    const p = document.createElement('p');
+    p.className = 'text-muted small mb-0';
+    p.textContent = text;
+    el.replaceChildren(p);
+  },
+
   renderProjectMetricsBarChart(containerId, items) {
     const el = document.getElementById(containerId);
     if (!el) return;
     if (!items || !items.length) {
-      el.innerHTML = '<p class="text-muted small mb-0">Scan a project to populate coupling &amp; risk bars.</p>';
+      this._emptyMsg(el, 'Scan a project to populate coupling & risk bars.');
       return;
     }
 
@@ -16,35 +30,39 @@ window.ImpactCharts = {
     const labelW = 165;
     const barAreaW = width - labelW - 70;
 
-    const rowsSvg = items
-      .map((item, idx) => {
-        const y = 26 + idx * rowH;
-        const fileW = Math.max(4, Math.round(((item.files || 0) / maxVal) * barAreaW));
-        const depW = Math.max(4, Math.round(((item.deps || 0) / maxVal) * barAreaW));
-        const name = String(item.name || '').slice(0, 22);
-        return `
-          <g transform="translate(0, ${y})">
-            <text x="0" y="12" fill="#1b1917" font-size="11.5" font-weight="600" font-family="Plus Jakarta Sans, sans-serif">${name}</text>
-            <rect x="${labelW}" y="0" width="${fileW}" height="10" rx="3" fill="#2c5e44"></rect>
-            <text x="${labelW + fileW + 6}" y="9" fill="#4b453d" font-size="10">${item.files} files</text>
-            <rect x="${labelW}" y="13" width="${depW}" height="10" rx="3" fill="#b84a27"></rect>
-            <text x="${labelW + depW + 6}" y="22" fill="#4b453d" font-size="10">${item.deps} deps · risk ${item.max_risk}</text>
-          </g>
-        `;
-      })
-      .join('');
+    const svg = this._svgEl('svg', {
+      viewBox: `0 0 ${width} ${height}`,
+      width: '100%',
+      role: 'img',
+      'aria-label': 'Project coupling overview',
+    });
 
-    el.innerHTML = `
-      <svg viewBox="0 0 ${width} ${height}" width="100%" role="img" aria-label="Project coupling overview">
-        <g transform="translate(${labelW}, 6)">
-          <rect x="0" y="0" width="10" height="10" rx="2" fill="#2c5e44"></rect>
-          <text x="15" y="9" fill="#4b453d" font-size="10.5">Python Files</text>
-          <rect x="105" y="0" width="10" height="10" rx="2" fill="#b84a27"></rect>
-          <text x="120" y="9" fill="#4b453d" font-size="10.5">Local Dependencies</text>
-        </g>
-        ${rowsSvg}
-      </svg>
-    `;
+    const legend = this._svgEl('g', { transform: `translate(${labelW}, 6)` });
+    legend.appendChild(this._svgEl('rect', { x: 0, y: 0, width: 10, height: 10, rx: 2, fill: '#2c5e44' }));
+    legend.appendChild(this._svgEl('text', { x: 15, y: 9, fill: '#4b453d', 'font-size': 10.5 }, 'Python Files'));
+    legend.appendChild(this._svgEl('rect', { x: 105, y: 0, width: 10, height: 10, rx: 2, fill: '#b84a27' }));
+    legend.appendChild(this._svgEl('text', { x: 120, y: 9, fill: '#4b453d', 'font-size': 10.5 }, 'Local Dependencies'));
+    svg.appendChild(legend);
+
+    items.forEach((item, idx) => {
+      const y = 26 + idx * rowH;
+      const fileW = Math.max(4, Math.round(((item.files || 0) / maxVal) * barAreaW));
+      const depW = Math.max(4, Math.round(((item.deps || 0) / maxVal) * barAreaW));
+      const name = String(item.name || '').slice(0, 22);
+
+      const g = this._svgEl('g', { transform: `translate(0, ${y})` });
+      g.appendChild(this._svgEl('text', {
+        x: 0, y: 12, fill: '#1b1917', 'font-size': 11.5, 'font-weight': 600,
+        'font-family': 'Plus Jakarta Sans, sans-serif',
+      }, name));
+      g.appendChild(this._svgEl('rect', { x: labelW, y: 0, width: fileW, height: 10, rx: 3, fill: '#2c5e44' }));
+      g.appendChild(this._svgEl('text', { x: labelW + fileW + 6, y: 9, fill: '#4b453d', 'font-size': 10 }, `${item.files} files`));
+      g.appendChild(this._svgEl('rect', { x: labelW, y: 13, width: depW, height: 10, rx: 3, fill: '#b84a27' }));
+      g.appendChild(this._svgEl('text', { x: labelW + depW + 6, y: 22, fill: '#4b453d', 'font-size': 10 }, `${item.deps} deps · risk ${item.max_risk}`));
+      svg.appendChild(g);
+    });
+
+    el.replaceChildren(svg);
   },
 
   renderRiskDonut(containerId, counts) {
@@ -58,27 +76,39 @@ window.ImpactCharts = {
     ];
     const total = entries.reduce((acc, e) => acc + e.count, 0);
     if (!total) {
-      el.innerHTML = '<p class="text-muted small mb-0">No risk distribution data yet.</p>';
+      this._emptyMsg(el, 'No risk distribution data yet.');
       return;
     }
 
-    const bars = entries
-      .map((entry) => {
-        const pct = Math.round((entry.count / total) * 100);
-        return `
-          <div class="mb-2">
-            <div class="d-flex justify-content-between small mb-1">
-              <span class="fw-semibold">${entry.label}</span>
-              <span class="text-muted">${entry.count} module(s) · ${pct}%</span>
-            </div>
-            <div class="is-risk-bar-track">
-              <div class="is-risk-bar-fill" style="width:${pct}%;background:${entry.color};"></div>
-            </div>
-          </div>
-        `;
-      })
-      .join('');
+    const wrap = document.createElement('div');
+    wrap.className = 'w-100';
+    entries.forEach((entry) => {
+      const pct = Math.round((entry.count / total) * 100);
+      const itemDiv = document.createElement('div');
+      itemDiv.className = 'mb-2';
 
-    el.innerHTML = `<div class="w-100">${bars}</div>`;
+      const hdr = document.createElement('div');
+      hdr.className = 'd-flex justify-content-between small mb-1';
+      const lbl = document.createElement('span');
+      lbl.className = 'fw-semibold';
+      lbl.textContent = entry.label;
+      const val = document.createElement('span');
+      val.className = 'text-muted';
+      val.textContent = `${entry.count} module(s) · ${pct}%`;
+      hdr.append(lbl, val);
+
+      const track = document.createElement('div');
+      track.className = 'is-risk-bar-track';
+      const fill = document.createElement('div');
+      fill.className = 'is-risk-bar-fill';
+      fill.style.width = `${pct}%`;
+      fill.style.background = entry.color;
+      track.appendChild(fill);
+
+      itemDiv.append(hdr, track);
+      wrap.appendChild(itemDiv);
+    });
+
+    el.replaceChildren(wrap);
   },
 };
