@@ -28,3 +28,18 @@ def test_api_impact_unknown_file_safe(app_factory):
 def test_api_projects_empty_state(app_factory):
     c = app_factory("api_emp").test_client()
     assert c.get("/api/projects").get_json()["count"] == 0
+
+
+def test_api_multiple_projects_present(app_factory):
+    c = app_factory("apim").test_client()
+    c.post("/load-sample/ecommerce_app", follow_redirects=True)
+    c.post("/load-sample/student_portal", follow_redirects=True)
+    data = c.get("/api/projects").get_json()
+    assert data["count"] == 2 and c.get("/api/diagnostics").get_json()["diagnostics"]["total_projects"] == 2
+
+
+def test_api_overview_top_coupling_sorted(app_factory):
+    c = app_factory("apisrt", seed_sample="ecommerce_app").test_client()
+    pid = c.get("/api/projects").get_json()["projects"][0]["id"]
+    top = c.get(f"/api/projects/{pid}/overview").get_json()["top_coupling"]
+    assert all(top[i]["total_coupling"] >= top[i + 1]["total_coupling"] for i in range(len(top) - 1))
