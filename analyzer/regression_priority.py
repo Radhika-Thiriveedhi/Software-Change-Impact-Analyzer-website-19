@@ -68,3 +68,14 @@ def audit_project_regression_priority(
 def format_project_audit_note(audit: dict[str, Any]) -> str:
     """Return human-readable summary of project regression verification grade."""
     return f"{audit.get('project_name', 'Project')}: Grade {audit.get('grade', 'A')} ({audit.get('p0_module_count', 0)} P0 target(s))"
+
+
+def summarize_portfolio_regression_priority(audits: list[dict[str, Any]]) -> dict[str, Any]:
+    """Roll up portfolio regression grades and P0 module counts."""
+    grades = {"A": 0, "B": 0, "C": 0}
+    total_p0 = 0
+    for a in audits:
+        g = a.get("grade", "A")
+        grades[g] = grades.get(g, 0) + 1
+        total_p0 += int(a.get("p0_module_count") or 0)
+    return {"total_projects": len(audits), "grade_counts": grades, "total_p0_modules": total_p0}
