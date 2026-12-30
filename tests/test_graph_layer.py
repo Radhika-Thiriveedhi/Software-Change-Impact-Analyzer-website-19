@@ -118,3 +118,10 @@ def test_filter_dependency_graph_direct():
 
     fg = filter_dependency_graph(_load_ecom_analysis()["graph"], filter_mode="direct", focus_file="database.py")
     assert fg["graph"].number_of_nodes() >= 2
+
+
+def test_filter_dependency_graph_indirect():
+    from graph.graph_filter import filter_dependency_graph
+
+    fg = filter_dependency_graph(_load_ecom_analysis()["graph"], filter_mode="indirect", focus_file="database.py")
+    assert fg["graph"].number_of_nodes() >= 4
