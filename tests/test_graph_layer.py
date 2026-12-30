@@ -40,3 +40,18 @@ def test_acyclic_graph_clean():
     g = nx.DiGraph([("a.py", "b.py"), ("b.py", "c.py")])
     cyc = detect_circular_dependencies(g)
     assert cyc["has_cycles"] is False and cyc["cycle_count"] == 0
+
+
+def test_graph_json_export_format():
+    import json
+    import networkx as nx
+    from graph.graph_exporter import export_dependencies_csv, export_graph_json
+
+    g = nx.DiGraph()
+    g.add_node("a.py", module_name="a", package_name="")
+    g.add_node("b.py", module_name="b", package_name="")
+    g.add_edge("a.py", "b.py", weight=1, imported_names=["fn"], import_types=["from"])
+    parsed = json.loads(export_graph_json(g))
+    assert "elements" in parsed or "nodes" in parsed
+    csv_txt = export_dependencies_csv([{"source_path": "a.py", "target_path": "b.py", "target_module": "b", "import_type": "from", "is_local": 1, "line_number": 1}])
+    assert "a.py" in csv_txt
