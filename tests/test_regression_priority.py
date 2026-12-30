@@ -51,3 +51,8 @@ def test_grade_c_on_cycles():
 def test_grade_a_clean():
     audit = audit_project_regression_priority({"id": 2, "name": "CleanApp"}, [{"file_path": "a.py", "fan_in": 1, "complexity_score": 2, "risk_score": 10.0}], cycle_count=0)
     assert audit["grade"] == "A"
+
+
+def test_regression_api_headers(app_factory):
+    r = app_factory("rphdr", seed_sample="ecommerce_app").test_client().get("/api/analytics/regression-priority")
+    assert r.headers.get("Cross-Origin-Opener-Policy") == "same-origin" and r.headers.get("X-Content-Type-Options") == "nosniff"
