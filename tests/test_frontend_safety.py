@@ -13,3 +13,10 @@ def test_macros_template_present():
     macro_file = Path(__file__).resolve().parent.parent / "templates" / "_macros.html"
     txt = macro_file.read_text(encoding="utf-8")
     assert "project_context_head" in txt and "prop_chain" in txt and "analysis_run_prefix_cells" in txt
+
+
+def test_analysis_templates_render_cleanly(app_factory):
+    c = app_factory("rnd", seed_sample="ecommerce_app").test_client()
+    for p in ("/analysis", "/analysis/dependencies", "/analysis/functions", "/analysis/circular", "/risk", "/recommendations", "/graph", "/graph/file", "/graph/functions", "/impact"):
+        r = c.get(p)
+        assert r.status_code == 200 and len(r.data) > 500
