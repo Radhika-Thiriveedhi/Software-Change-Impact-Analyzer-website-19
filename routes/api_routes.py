@@ -3,6 +3,7 @@
 from flask import Blueprint, current_app, jsonify
 
 from analyzer.coupling_auditor import rank_high_coupling_modules
+from analyzer.blast_radius_metrics import format_blast_headline, summarize_portfolio_blast_radius, summarize_project_blast_profile
 from analyzer.diagnostics import classify_dependency_density, summarize_portfolio_health
 from services.analysis_service import AnalysisService
 from services.project_service import ProjectService
@@ -60,3 +61,27 @@ def api_diagnostics():
     """Return cross-project architecture diagnostics summary."""
     projects = ProjectService.list_projects()
     return jsonify({"ok": True, "diagnostics": summarize_portfolio_health(projects)})
+
+
+@api_bp.route("/analytics/blast-radius")
+def api_portfolio_blast_radius():
+    """Return portfolio-wide blast-radius pressure analytics across projects."""
+    projects = ProjectService.list_projects()
+    profiles = []
+    for prj in projects:
+        ov = AnalysisService.get_project_overview(int(prj["id"]))
+        profiles.append(summarize_project_blast_profile(prj, ov["risk_results"], ov["cycles"]["cycle_count"]))
+    summary = summarize_portfolio_blast_radius(profiles)
+    summary["headline"] = format_blast_headline(summary)
+    return jsonify({"ok": True, "blast_analytics": summary, "projects": profiles})
+
+
+@api_bp.route("/projects/<int:project_id>/blast-radius")
+def api_project_blast_radius(project_id: int):
+    """Return blast-radius pressure profile for a single analyzed project."""
+    try:
+        ov = AnalysisService.get_project_overview(project_id)
+    except ValueError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 404
+    profile = summarize_project_blast_profile(ov["project"], ov["risk_results"], ov["cycles"]["cycle_count"])
+    return jsonify({"ok": True, "profile": profile})
