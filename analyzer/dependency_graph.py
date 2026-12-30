@@ -4,6 +4,8 @@ from typing import Any
 
 import networkx as nx
 
+from analyzer._graph_utils import iter_resolved_local_deps
+
 
 def build_dependency_graph(
     files: list[dict[str, Any]],
@@ -35,12 +37,8 @@ def build_dependency_graph(
             else int(file_info.get("class_count", 0)),
         )
 
-    for dep in dependencies:
-        if not dep.get("is_local") or not dep.get("is_resolved"):
-            continue
-        src = dep["source_path"]
-        tgt = dep.get("target_path") or ""
-        if not tgt or src not in graph or tgt not in graph:
+    for src, tgt, dep in iter_resolved_local_deps(dependencies):
+        if src not in graph or tgt not in graph:
             continue
 
         imported_names = dep.get("imported_names") or []

@@ -5,6 +5,8 @@ from typing import Any
 
 import networkx as nx
 
+from analyzer._graph_utils import iter_resolved_local_deps
+
 
 def build_function_dependency_graph(
     files: list[dict[str, Any]],
@@ -42,13 +44,7 @@ def build_function_dependency_graph(
     import_symbol_map: dict[str, dict[str, str]] = defaultdict(dict)
     import_module_map: dict[str, dict[str, str]] = defaultdict(dict)
 
-    for dep in dependencies:
-        if not dep.get("is_local") or not dep.get("is_resolved"):
-            continue
-        src = dep["source_path"]
-        tgt = dep.get("target_path") or ""
-        if not tgt:
-            continue
+    for src, tgt, dep in iter_resolved_local_deps(dependencies):
         mod_short = (dep.get("target_module") or "").split(".")[-1]
         if mod_short:
             import_module_map[src][mod_short] = tgt
