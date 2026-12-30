@@ -126,3 +126,10 @@ def query_one(sql: str, params: tuple[Any, ...] = (), db_path: Optional[Path | s
         return dict(row) if row else None
     finally:
         conn.close()
+
+
+def execute_insert(sql: str, params: tuple[Any, ...] = (), db_path: Optional[Path | str] = None) -> int:
+    """Execute an INSERT statement inside a transaction and return lastrowid."""
+    with transaction(db_path) as conn:
+        cur = conn.execute(sql, params)
+        return int(cur.lastrowid)

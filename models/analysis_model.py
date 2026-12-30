@@ -2,7 +2,7 @@
 
 from typing import Any, Optional
 
-from database.db import query_all, query_one, transaction
+from database.db import execute_insert, query_all, query_one, transaction
 from utils.helpers import safe_json_dumps, safe_json_loads, utc_now_str
 
 
@@ -27,37 +27,35 @@ class AnalysisModel:
         summary_data: Optional[dict[str, Any]] = None,
         db_path: Optional[str] = None,
     ) -> int:
-        now = utc_now_str()
-        with transaction(db_path) as conn:
-            cur = conn.execute(
-                """
-                INSERT INTO analyses (
-                    project_id, analysis_type, status, target_file,
-                    total_files, total_dependencies, local_dependencies, external_dependencies,
-                    total_functions, total_classes, circular_count, high_risk_count,
-                    avg_risk_score, max_risk_score, summary_json, created_at
-                )
-                VALUES (?, ?, 'completed', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    project_id,
-                    analysis_type,
-                    target_file,
-                    total_files,
-                    total_dependencies,
-                    local_dependencies,
-                    external_dependencies,
-                    total_functions,
-                    total_classes,
-                    circular_count,
-                    high_risk_count,
-                    round(float(avg_risk_score), 2),
-                    round(float(max_risk_score), 2),
-                    safe_json_dumps(summary_data or {}),
-                    now,
-                ),
+        return execute_insert(
+            """
+            INSERT INTO analyses (
+                project_id, analysis_type, status, target_file,
+                total_files, total_dependencies, local_dependencies, external_dependencies,
+                total_functions, total_classes, circular_count, high_risk_count,
+                avg_risk_score, max_risk_score, summary_json, created_at
             )
-            return int(cur.lastrowid)
+            VALUES (?, ?, 'completed', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                project_id,
+                analysis_type,
+                target_file,
+                total_files,
+                total_dependencies,
+                local_dependencies,
+                external_dependencies,
+                total_functions,
+                total_classes,
+                circular_count,
+                high_risk_count,
+                round(float(avg_risk_score), 2),
+                round(float(max_risk_score), 2),
+                safe_json_dumps(summary_data or {}),
+                utc_now_str(),
+            ),
+            db_path=db_path,
+        )
 
     @staticmethod
     def save_risk_results(
@@ -112,31 +110,20 @@ class AnalysisModel:
 
     @staticmethod
     def list_history(project_id: Optional[int] = None, limit: int = 50, db_path: Optional[str] = None) -> list[dict[str, Any]]:
-        if project_id is not None:
-            rows = query_all(
-                """
-                SELECT a.*, p.name AS project_name, p.version_label
-                FROM analyses a
-                JOIN projects p ON p.id = a.project_id
-                WHERE a.project_id = ?
-                ORDER BY a.id DESC
-                LIMIT ?
-                """,
-                (project_id, limit),
-                db_path=db_path,
-            )
-        else:
-            rows = query_all(
-                """
-                SELECT a.*, p.name AS project_name, p.version_label
-                FROM analyses a
-                JOIN projects p ON p.id = a.project_id
-                ORDER BY a.id DESC
-                LIMIT ?
-                """,
-                (limit,),
-                db_path=db_path,
-            )
+        where_clause = "WHERE a.project_id = ?" if project_id is not None else ""
+        params = (project_id, limit) if project_id is not None else (limit,)
+        rows = query_all(
+            f"""
+            SELECT a.*, p.name AS project_name, p.version_label
+            FROM analyses a
+            JOIN projects p ON p.id = a.project_id
+            {where_clause}
+            ORDER BY a.id DESC
+            LIMIT ?
+            """,
+            params,
+            db_path=db_path,
+        )
         for row in rows:
             row["summary"] = safe_json_loads(row.get("summary_json"), {})
         return rows

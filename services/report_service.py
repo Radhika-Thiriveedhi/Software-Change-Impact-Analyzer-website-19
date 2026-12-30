@@ -32,6 +32,16 @@ class ReportService:
     """Generates downloadable PDF impact reports and structured dependency exports."""
 
     @staticmethod
+    def _themed_table_style(extra_rules: list[tuple]) -> TableStyle:
+        base = [
+            ("BACKGROUND", (0, 0), (-1, 0), PDF_CHARCOAL),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("GRID", (0, 0), (-1, -1), 0.5, PDF_STONE_BORDER),
+        ]
+        return TableStyle(base + extra_rules)
+
+    @staticmethod
     def generate_pdf_report(
         project_id: int,
         impact_summary: Optional[dict[str, Any]] = None,
@@ -124,16 +134,12 @@ class ReportService:
         ]
         summary_table = Table(summary_rows, colWidths=[1.9 * inch, 1.5 * inch, 2.0 * inch, 1.5 * inch])
         summary_table.setStyle(
-            TableStyle(
-                [
-                    ("BACKGROUND", (0, 0), (-1, 0), PDF_CHARCOAL),
-                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ReportService._themed_table_style(
+                extra_rules=[
                     ("FONTSIZE", (0, 0), (-1, -1), 9),
                     ("BACKGROUND", (0, 1), (-1, -1), PDF_SAND),
                     ("FONTNAME", (0, 1), (0, -1), "Helvetica-Bold"),
                     ("FONTNAME", (2, 1), (2, -1), "Helvetica-Bold"),
-                    ("GRID", (0, 0), (-1, -1), 0.5, PDF_STONE_BORDER),
                     ("PADDING", (0, 0), (-1, -1), 6),
                 ]
             )
@@ -162,14 +168,10 @@ class ReportService:
                 colWidths=[2.35 * inch, 0.65 * inch, 0.85 * inch, 0.65 * inch, 0.7 * inch, 0.9 * inch, 0.6 * inch],
             )
             risk_table.setStyle(
-                TableStyle(
-                    [
-                        ("BACKGROUND", (0, 0), (-1, 0), PDF_CHARCOAL),
-                        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ReportService._themed_table_style(
+                    extra_rules=[
                         ("FONTSIZE", (0, 0), (-1, -1), 8.5),
                         ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, PDF_SAND]),
-                        ("GRID", (0, 0), (-1, -1), 0.5, PDF_STONE_BORDER),
                         ("ALIGN", (1, 1), (-1, -1), "CENTER"),
                         ("PADDING", (0, 0), (-1, -1), 5),
                     ]

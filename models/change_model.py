@@ -46,20 +46,20 @@ class ChangeModel:
                 )
 
     @staticmethod
-    def list_by_pair(base_project_id: int, target_project_id: int, db_path: Optional[str] = None) -> list[dict[str, Any]]:
-        rows = query_all(
-            """
-            SELECT * FROM changes
-            WHERE base_project_id = ? AND target_project_id = ?
-            ORDER BY id DESC
-            """,
-            (base_project_id, target_project_id),
-            db_path=db_path,
-        )
+    def _decode_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         for row in rows:
             row["function_diff"] = safe_json_loads(row.get("function_diff_json"), {})
             row["import_diff"] = safe_json_loads(row.get("import_diff_json"), {})
         return rows
+
+    @staticmethod
+    def list_by_pair(base_project_id: int, target_project_id: int, db_path: Optional[str] = None) -> list[dict[str, Any]]:
+        rows = query_all(
+            "SELECT * FROM changes WHERE base_project_id = ? AND target_project_id = ? ORDER BY id DESC",
+            (base_project_id, target_project_id),
+            db_path=db_path,
+        )
+        return ChangeModel._decode_rows(rows)
 
     @staticmethod
     def list_by_analysis(analysis_id: int, db_path: Optional[str] = None) -> list[dict[str, Any]]:
@@ -68,7 +68,4 @@ class ChangeModel:
             (analysis_id,),
             db_path=db_path,
         )
-        for row in rows:
-            row["function_diff"] = safe_json_loads(row.get("function_diff_json"), {})
-            row["import_diff"] = safe_json_loads(row.get("import_diff_json"), {})
-        return rows
+        return ChangeModel._decode_rows(rows)

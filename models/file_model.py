@@ -130,67 +130,40 @@ class FileModel:
         )
 
     @staticmethod
-    def list_functions(project_id: int, file_id: Optional[int] = None, db_path: Optional[str] = None) -> list[dict[str, Any]]:
-        if file_id is not None:
-            rows = query_all(
-                """
-                SELECT fn.*, pf.relative_path, pf.module_name
-                FROM functions fn
-                JOIN project_files pf ON pf.id = fn.file_id
-                WHERE fn.project_id = ? AND fn.file_id = ?
-                ORDER BY fn.line_start ASC
-                """,
-                (project_id, file_id),
-                db_path=db_path,
-            )
-        else:
-            rows = query_all(
-                """
-                SELECT fn.*, pf.relative_path, pf.module_name
-                FROM functions fn
-                JOIN project_files pf ON pf.id = fn.file_id
-                WHERE fn.project_id = ?
-                ORDER BY pf.relative_path ASC, fn.line_start ASC
-                """,
-                (project_id,),
-                db_path=db_path,
-            )
+    def _list_symbols(
+        table: str,
+        alias: str,
+        project_id: int,
+        file_id: Optional[int],
+        json_fields: tuple[str, ...],
+        db_path: Optional[str] = None,
+    ) -> list[dict[str, Any]]:
+        extra = f"AND {alias}.file_id = ?" if file_id is not None else ""
+        order = f"{alias}.line_start ASC" if file_id is not None else f"pf.relative_path ASC, {alias}.line_start ASC"
+        params = (project_id, file_id) if file_id is not None else (project_id,)
+        rows = query_all(
+            f"""
+            SELECT {alias}.*, pf.relative_path, pf.module_name
+            FROM {table} {alias}
+            JOIN project_files pf ON pf.id = {alias}.file_id
+            WHERE {alias}.project_id = ? {extra}
+            ORDER BY {order}
+            """,
+            params,
+            db_path=db_path,
+        )
         for row in rows:
-            row["parameters"] = safe_json_loads(row.get("parameters"), [])
-            row["calls"] = safe_json_loads(row.get("calls"), [])
-            row["decorators"] = safe_json_loads(row.get("decorators"), [])
+            for field in json_fields:
+                row[field] = safe_json_loads(row.get(field), [])
         return rows
 
     @staticmethod
+    def list_functions(project_id: int, file_id: Optional[int] = None, db_path: Optional[str] = None) -> list[dict[str, Any]]:
+        return FileModel._list_symbols("functions", "fn", project_id, file_id, ("parameters", "calls", "decorators"), db_path)
+
+    @staticmethod
     def list_classes(project_id: int, file_id: Optional[int] = None, db_path: Optional[str] = None) -> list[dict[str, Any]]:
-        if file_id is not None:
-            rows = query_all(
-                """
-                SELECT cl.*, pf.relative_path, pf.module_name
-                FROM classes cl
-                JOIN project_files pf ON pf.id = cl.file_id
-                WHERE cl.project_id = ? AND cl.file_id = ?
-                ORDER BY cl.line_start ASC
-                """,
-                (project_id, file_id),
-                db_path=db_path,
-            )
-        else:
-            rows = query_all(
-                """
-                SELECT cl.*, pf.relative_path, pf.module_name
-                FROM classes cl
-                JOIN project_files pf ON pf.id = cl.file_id
-                WHERE cl.project_id = ?
-                ORDER BY pf.relative_path ASC, cl.line_start ASC
-                """,
-                (project_id,),
-                db_path=db_path,
-            )
-        for row in rows:
-            row["base_classes"] = safe_json_loads(row.get("base_classes"), [])
-            row["decorators"] = safe_json_loads(row.get("decorators"), [])
-        return rows
+        return FileModel._list_symbols("classes", "cl", project_id, file_id, ("base_classes", "decorators"), db_path)
 
     @staticmethod
     def count_all(db_path: Optional[str] = None) -> int:
