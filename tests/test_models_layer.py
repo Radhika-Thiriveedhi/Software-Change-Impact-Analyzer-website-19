@@ -43,3 +43,21 @@ def test_file_model_single_file_funcs(app_factory):
     with app.app_context():
         f = FileModel.get_by_path(1, "database.py")
         assert f is not None and len(FileModel.list_functions(1, file_id=f["id"])) >= 1
+
+
+def test_file_model_classes_student_portal(app_factory):
+    from models.file_model import FileModel
+
+    app = app_factory("cls1", seed_sample="ecommerce_app")
+    with app.app_context():
+        cls = FileModel.list_classes(1)
+        assert len(cls) >= 1 and all("base_classes" in c for c in cls)
+
+
+def test_analysis_model_latest_and_risk(app_factory):
+    from models.analysis_model import AnalysisModel
+
+    app = app_factory("anm1", seed_sample="ecommerce_app")
+    with app.app_context():
+        assert AnalysisModel.get_latest_for_project(1) is not None
+        assert len(AnalysisModel.list_risk_by_project(1)) >= 5
