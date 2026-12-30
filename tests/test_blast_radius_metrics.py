@@ -59,3 +59,10 @@ def test_rank_critical_targets_sorting():
         {"file_path": "b.py", "fan_in": 4, "risk_score": 60.0},
     ], limit=1)
     assert len(ranked) == 1 and ranked[0]["file_path"] == "b.py"
+
+
+def test_blast_analytics_security_headers(app_factory):
+    c = app_factory("blhdr", seed_sample="ecommerce_app").test_client()
+    r = c.get("/api/analytics/blast-radius")
+    assert r.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
+    assert r.headers.get("X-Content-Type-Options") == "nosniff"
