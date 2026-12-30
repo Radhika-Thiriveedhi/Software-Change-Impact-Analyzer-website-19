@@ -8,3 +8,8 @@ def test_recommendations_prioritize_cycles_and_hotspots():
     cycles = [{"length": 2, "chain": ["a.py", "b.py"], "display": "a.py -> b.py", "cycle_type": "2-Module Cycle", "severity": "High"}]
     recs = build_recommendations(risk_results=risks, cycles=cycles, impact_records=[{"affected_file_path": "routes.py", "impact_level": "direct", "distance": 1, "reason": "Imports core"}])
     assert len(recs) >= 2 and any(r["priority"] in ("P0", "P1") for r in recs)
+
+
+def test_recommendations_clean_safe():
+    recs = build_recommendations(risk_results=[], cycles=[], impact_records=[])
+    assert isinstance(recs, list)
