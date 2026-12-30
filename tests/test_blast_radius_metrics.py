@@ -72,3 +72,15 @@ def test_project_blast_xfo_header(app_factory):
     c = app_factory("blxfo", seed_sample="ecommerce_app").test_client()
     pid = c.get("/api/projects").get_json()["projects"][0]["id"]
     assert c.get(f"/api/projects/{pid}/blast-radius").headers.get("X-Frame-Options") == "SAMEORIGIN"
+
+
+def test_mixed_portfolio_pressure_rollup():
+    p1 = summarize_project_blast_profile({"id": 1, "name": "LowApp"}, [{"file_path": "a.py", "risk_level": "Low", "risk_score": 10.0}], cycle_count=0)
+    p2 = summarize_project_blast_profile({"id": 2, "name": "RiskyApp"}, [{"file_path": "b.py", "risk_level": "Critical", "risk_score": 90.0}], cycle_count=3)
+    rep = summarize_portfolio_blast_radius([p1, p2])
+    assert rep["project_count"] == 2 and rep["elevated_count"] == 1 and rep["max_pressure"] >= 45.0
+
+
+def test_project_profile_empty_risks():
+    prof = summarize_project_blast_profile({"id": 7, "name": "Empty"}, [], cycle_count=0)
+    assert prof["blast_tier"] == "Localized Safe" and prof["top_targets"] == []
