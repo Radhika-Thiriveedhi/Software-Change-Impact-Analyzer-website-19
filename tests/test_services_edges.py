@@ -54,3 +54,18 @@ def test_compare_history_missing_none(app_factory):
     app = app_factory("hismis")
     with app.app_context():
         assert AnalysisService.compare_analysis_history(99, 100) is None
+
+def test_regression_case_52_a(app_factory):
+    from services.comparison_service import ComparisonService
+    from services.project_service import ProjectService
+    app = app_factory('cmpid')
+    with app.app_context():
+        ComparisonService.prepare_sample_comparison_pair()
+        ComparisonService.prepare_sample_comparison_pair()
+        assert len(ProjectService.list_projects()) == 2
+
+def test_regression_case_52_b(app_factory):
+    from services.project_service import ProjectService
+    app = app_factory('delmis')
+    with app.app_context():
+        assert ProjectService.delete_project(9999) is False
