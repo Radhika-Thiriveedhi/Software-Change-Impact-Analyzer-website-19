@@ -55,3 +55,12 @@ def test_graph_json_export_format():
     assert "elements" in parsed or "nodes" in parsed
     csv_txt = export_dependencies_csv([{"source_path": "a.py", "target_path": "b.py", "target_module": "b", "import_type": "from", "is_local": 1, "line_number": 1}])
     assert "a.py" in csv_txt
+
+
+def test_graph_serializer_roles():
+    import networkx as nx
+    from graph.graph_serializer import serialize_to_cytoscape
+
+    g = nx.DiGraph([("a.py", "b.py")])
+    out = serialize_to_cytoscape(g, roles={"a.py": "direct", "b.py": "selected"})
+    assert len(out["elements"]["nodes"]) == 2 and len(out["elements"]["edges"]) == 1
