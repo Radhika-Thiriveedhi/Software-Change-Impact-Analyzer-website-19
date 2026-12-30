@@ -70,3 +70,9 @@ def test_404_error_headers(app_factory):
     assert r.status_code == 404
     assert r.headers.get("X-Content-Type-Options") == "nosniff"
     assert r.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
+
+
+def test_missing_report_download_redirects(app_factory):
+    c = app_factory("rep404").test_client()
+    assert c.get("/reports/9999/download", follow_redirects=True).status_code == 200
+    assert c.get("/reports/9999/preview", follow_redirects=True).status_code == 200
