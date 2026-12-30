@@ -65,3 +65,10 @@ def test_import_diff_empty_inputs():
 
     res = analyze_import_diff("", "")
     assert res["added"] == [] and res["removed"] == []
+
+
+def test_file_comparator_combined():
+    from comparison.file_comparator import compare_single_file
+
+    res = compare_single_file("a.py", "def f():\n    return 1\n", "import json\ndef f():\n    return 2\n")
+    assert res["added_lines"] >= 2 and res["import_diff"]["has_import_changes"] is True
