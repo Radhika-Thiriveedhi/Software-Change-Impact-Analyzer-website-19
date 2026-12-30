@@ -35,3 +35,19 @@ def test_modified_and_code_diff():
     assert len(mods) == 1 and mods[0][0]["relative_path"] == "a.py"
     diff = analyze_code_diff("x = 1\n", "x = 2\n", file_path="a.py")
     assert diff["added_lines"] >= 1 and diff["deleted_lines"] >= 1
+
+
+def test_func_diff_body_vs_unchanged():
+    from comparison.function_diff_analyzer import analyze_function_diff
+
+    old = "def a():\n    return 1\n\ndef b():\n    return 2\n"
+    new = "def a():\n    return 9\n\ndef b():\n    return 2\n"
+    diff = analyze_function_diff(old, new)
+    assert len(diff["body_modified"]) == 1
+
+
+def test_func_diff_removed_detection():
+    from comparison.function_diff_analyzer import analyze_function_diff
+
+    diff = analyze_function_diff("def obsolete():\n    pass\n", "def fresh():\n    pass\n")
+    assert "obsolete" in diff["removed"] and "fresh" in diff["added"]
