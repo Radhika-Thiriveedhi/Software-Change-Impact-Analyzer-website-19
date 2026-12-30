@@ -58,3 +58,10 @@ def test_import_diff_from_symbols():
 
     res = analyze_import_diff("from os import path\n", "from os import path, walk\n")
     assert isinstance(res["added"], list) and len(res["added"]) == 1
+
+
+def test_import_diff_empty_inputs():
+    from comparison.import_diff_analyzer import analyze_import_diff
+
+    res = analyze_import_diff("", "")
+    assert res["added"] == [] and res["removed"] == []
