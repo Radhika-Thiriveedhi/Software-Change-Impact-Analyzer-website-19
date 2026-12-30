@@ -53,3 +53,7 @@ def test_file_analysis_specific_module(app_factory):
     pid = c.get("/api/projects").get_json()["projects"][0]["id"]
     r = c.get(f"/analysis/file?project_id={pid}&file=services.py")
     assert r.status_code == 200 and b"create_order" in r.data
+
+
+def test_impact_empty_workspace_renders(app_factory):
+    assert app_factory("imp0").test_client().get("/impact").status_code == 200
