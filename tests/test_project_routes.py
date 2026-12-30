@@ -18,3 +18,10 @@ def test_project_details_files_and_delete(app_factory):
     assert c.get(f"/projects/{pid}/files").status_code == 200
     assert c.get("/projects/9999", follow_redirects=True).status_code == 200
     assert c.post(f"/projects/{pid}/delete", follow_redirects=True).status_code == 200
+
+
+def test_create_project_local_path(app_factory):
+    c = app_factory("locp").test_client()
+    sample = str(Path(__file__).resolve().parent.parent / "sample_projects" / "ecommerce_app")
+    resp = c.post("/projects/create", data={"mode": "local_path", "name": "Direct Local App", "local_path": sample, "version_label": "v1.1"}, follow_redirects=True)
+    assert resp.status_code == 200 and b"Direct Local App" in resp.data
