@@ -85,3 +85,14 @@ def test_graph_filter_all_returns_copy():
     g = nx.DiGraph([("a.py", "b.py")])
     out = filter_dependency_graph(g, filter_mode="all")
     assert out["graph"].number_of_edges() == 1
+
+
+def test_graph_metrics_components_count():
+    import networkx as nx
+    from graph.graph_metrics import compute_graph_metrics
+
+    g = nx.DiGraph()
+    g.add_edge("a.py", "b.py")
+    g.add_node("isolated.py")
+    m = compute_graph_metrics(g)
+    assert m["node_count"] == 3 and m["connected_components"] == 2
