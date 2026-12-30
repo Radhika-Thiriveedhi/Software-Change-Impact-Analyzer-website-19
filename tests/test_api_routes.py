@@ -28,3 +28,11 @@ def test_api_impact_unknown_file_safe(app_factory):
 def test_api_projects_empty_state(app_factory):
     c = app_factory("api_emp").test_client()
     assert c.get("/api/projects").get_json()["count"] == 0
+
+
+def test_api_multiple_projects_present(app_factory):
+    c = app_factory("apim").test_client()
+    c.post("/load-sample/ecommerce_app", follow_redirects=True)
+    c.post("/load-sample/student_portal", follow_redirects=True)
+    data = c.get("/api/projects").get_json()
+    assert data["count"] == 2 and c.get("/api/diagnostics").get_json()["diagnostics"]["total_projects"] == 2
