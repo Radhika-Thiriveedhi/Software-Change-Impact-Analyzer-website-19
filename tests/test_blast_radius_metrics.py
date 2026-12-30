@@ -84,3 +84,7 @@ def test_mixed_portfolio_pressure_rollup():
 def test_project_profile_empty_risks():
     prof = summarize_project_blast_profile({"id": 7, "name": "Empty"}, [], cycle_count=0)
     assert prof["blast_tier"] == "Localized Safe" and prof["top_targets"] == []
+
+
+def test_zero_limit_target_ranking():
+    assert rank_critical_targets([{"file_path": "a.py", "fan_in": 3, "risk_score": 50.0}], limit=0) == []
