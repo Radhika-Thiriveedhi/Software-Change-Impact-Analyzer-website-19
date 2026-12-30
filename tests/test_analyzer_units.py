@@ -63,3 +63,12 @@ def test_classify_risk_tiers():
 
     assert classify_risk_level(85.0) == "Critical"
     assert classify_risk_level(5.0) == "Low"
+
+
+def test_analyze_risk_score_bounds():
+    import networkx as nx
+    from analyzer.risk_analyzer import analyze_risk
+
+    g = nx.DiGraph([("a.py", "b.py")])
+    res = analyze_risk(g, {"a.py": {"complexity_pressure": 90.0}, "b.py": {"complexity_pressure": 10.0}}, cycle_nodes={"a.py"})
+    assert all(0.0 <= r["risk_score"] <= 100.0 for r in res["risk_results"])
