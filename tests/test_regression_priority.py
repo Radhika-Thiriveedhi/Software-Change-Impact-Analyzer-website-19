@@ -41,3 +41,13 @@ def test_api_single_project_regression(app_factory):
     pid = c.get("/api/projects").get_json()["projects"][0]["id"]
     audit = c.get(f"/api/projects/{pid}/regression-priority").get_json()["audit"]
     assert audit["project_id"] == pid and audit["grade"] in {"A", "B", "C"}
+
+
+def test_grade_c_on_cycles():
+    audit = audit_project_regression_priority({"id": 1, "name": "CyclicApp"}, [], cycle_count=2)
+    assert audit["grade"] == "C" and "Grade C" in format_project_audit_note(audit)
+
+
+def test_grade_a_clean():
+    audit = audit_project_regression_priority({"id": 2, "name": "CleanApp"}, [{"file_path": "a.py", "fan_in": 1, "complexity_score": 2, "risk_score": 10.0}], cycle_count=0)
+    assert audit["grade"] == "A"
