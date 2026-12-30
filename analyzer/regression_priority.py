@@ -19,3 +19,23 @@ def classify_verification_tier(priority_score: float) -> str:
     if priority_score >= 40.0:
         return "P1 Full Regression"
     return "P2 Standard Coverage"
+
+
+def shortlist_priority_modules(risk_rows: list[dict[str, Any]], limit: int = 5) -> list[dict[str, Any]]:
+    """Rank modules by calculated regression testing priority descending."""
+    items = []
+    for row in risk_rows:
+        fi = int(row.get("fan_in") or 0)
+        comp = int(row.get("complexity_score") or 1)
+        cyc = bool(row.get("cycle_involvement"))
+        rscore = float(row.get("risk_score") or 0.0)
+        pscore = compute_module_test_priority(fi, comp, cyc, rscore)
+        items.append(
+            {
+                "file_path": row.get("file_path", ""),
+                "priority_score": pscore,
+                "tier": classify_verification_tier(pscore),
+            }
+        )
+    items.sort(key=lambda x: (-x["priority_score"], x["file_path"]))
+    return items[: max(0, limit)]
