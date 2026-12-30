@@ -35,3 +35,12 @@ def test_aliased_from_imports():
 
     res = extract_imports("from pkg.sub import item as alias_item\nimport json as js\n")
     assert len(res) == 2
+
+
+def test_metadata_counts_loc():
+    from scanner.file_metadata_extractor import extract_file_metadata
+    from pathlib import Path
+
+    sample = Path(__file__).resolve().parent.parent / "sample_projects" / "ecommerce_app" / "app.py"
+    meta = extract_file_metadata(sample, "app.py")
+    assert meta["code_lines"] > 0 and meta["file_size"] > 0
