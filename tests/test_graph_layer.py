@@ -103,3 +103,25 @@ def test_graph_metrics_empty_safe():
     from graph.graph_metrics import compute_graph_metrics
 
     assert compute_graph_metrics(nx.DiGraph())["node_count"] == 0
+
+
+def _load_ecom_analysis():
+    from pathlib import Path
+    from analyzer.analysis_engine import AnalysisEngine
+
+    d = Path(__file__).resolve().parent.parent / "sample_projects" / "ecommerce_app"
+    return AnalysisEngine().analyze_directory(d)
+
+
+def test_filter_dependency_graph_direct():
+    from graph.graph_filter import filter_dependency_graph
+
+    fg = filter_dependency_graph(_load_ecom_analysis()["graph"], filter_mode="direct", focus_file="database.py")
+    assert fg["graph"].number_of_nodes() >= 2
+
+
+def test_filter_dependency_graph_indirect():
+    from graph.graph_filter import filter_dependency_graph
+
+    fg = filter_dependency_graph(_load_ecom_analysis()["graph"], filter_mode="indirect", focus_file="database.py")
+    assert fg["graph"].number_of_nodes() >= 4
