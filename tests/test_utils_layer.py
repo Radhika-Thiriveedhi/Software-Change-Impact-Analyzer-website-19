@@ -41,3 +41,10 @@ def test_utc_timestamp_format():
 
     ts = utc_now_str()
     assert len(ts) == 19 and ts[4] == "-" and ts[10] == " "
+
+
+def test_safe_json_loads_passthrough_dict():
+    from utils.helpers import safe_json_loads
+
+    obj = {"k": 1}
+    assert safe_json_loads(obj) == obj
