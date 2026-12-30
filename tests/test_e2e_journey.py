@@ -15,3 +15,10 @@ def test_full_impactscope_journey(app_factory):
     with app.app_context():
         meta = ReportService.generate_pdf_report(pid)
         assert verify_export_artifact(meta["file_path"])["valid"] is True
+
+
+def test_portfolio_reflects_demo_projects(app_factory):
+    c = app_factory("e2e2").test_client()
+    c.post("/compare/sample-demo", follow_redirects=True)
+    diag = c.get("/api/diagnostics").get_json()["diagnostics"]
+    assert diag["total_projects"] == 2 and diag["total_files"] >= 10
