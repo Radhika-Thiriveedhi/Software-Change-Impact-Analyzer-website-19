@@ -1,0 +1,11 @@
+"""Integration tests for HTML impact page and live JSON impact simulation."""
+
+
+def test_impact_page_and_api_post(app_factory):
+    c = app_factory("imp", seed_sample="ecommerce_app").test_client()
+    pid = c.get("/api/projects").get_json()["projects"][0]["id"]
+    assert c.get(f"/impact?project_id={pid}&file=database.py").status_code == 200
+    resp = c.post(f"/api/impact/{pid}", json={"target_files": ["database.py"], "target_function": "execute_query", "persist": True})
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert "models.py" in data["impact"]["direct_affected"]
