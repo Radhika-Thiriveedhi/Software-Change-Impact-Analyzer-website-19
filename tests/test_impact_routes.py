@@ -16,3 +16,10 @@ def test_impact_form_post(app_factory):
     pid = c.get("/api/projects").get_json()["projects"][0]["id"]
     resp = c.post(f"/impact?project_id={pid}", data={"project_id": str(pid), "target_files": ["database.py"]})
     assert resp.status_code == 200 and b"models.py" in resp.data
+
+
+def test_api_impact_string_target_normalized(app_factory):
+    c = app_factory("impstr", seed_sample="ecommerce_app").test_client()
+    pid = c.get("/api/projects").get_json()["projects"][0]["id"]
+    res = c.post(f"/api/impact/{pid}", json={"target_files": "database.py"})
+    assert res.status_code == 200 and res.get_json()["impact"]["summary"]["direct_count"] >= 3
