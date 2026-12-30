@@ -63,3 +63,9 @@ def test_regression_case_52_a(app_factory):
         ComparisonService.prepare_sample_comparison_pair()
         ComparisonService.prepare_sample_comparison_pair()
         assert len(ProjectService.list_projects()) == 2
+
+def test_regression_case_52_b(app_factory):
+    from services.project_service import ProjectService
+    app = app_factory('delmis')
+    with app.app_context():
+        assert ProjectService.delete_project(9999) is False
