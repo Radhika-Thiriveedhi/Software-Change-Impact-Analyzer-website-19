@@ -63,3 +63,10 @@ def test_csv_formula_escaping_and_runtime_audit(app_factory, tmp_path):
     app = app_factory("audit", csrf_enabled=True)
     rep = audit_runtime_config(app.config)
     assert rep["csrf_enabled"] is True and rep["weak_secret_warning"] is True
+
+
+def test_404_error_headers(app_factory):
+    r = app_factory("e404").test_client().get("/nonexistent-impact-path")
+    assert r.status_code == 404
+    assert r.headers.get("X-Content-Type-Options") == "nosniff"
+    assert r.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
