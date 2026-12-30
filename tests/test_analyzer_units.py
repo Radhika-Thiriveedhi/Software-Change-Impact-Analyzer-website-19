@@ -17,3 +17,23 @@ def test_reverse_deps_missing_node():
 
     res = find_reverse_dependencies(nx.DiGraph(), "missing.py")
     assert res["all_dependents"] == []
+
+
+def test_module_index_resolution():
+    from pathlib import Path
+    from analyzer.module_resolver import ModuleResolver
+    from scanner.project_scanner import scan_project_directory
+
+    sample = Path(__file__).resolve().parent.parent / "sample_projects" / "ecommerce_app"
+    files = scan_project_directory(sample)["files"]
+    mr = ModuleResolver(files)
+    res = mr.resolve_import("app.py", {"import_type": "import", "module": "models"})
+    assert res[0]["target_path"] == "models.py"
+
+
+def test_module_resolver_external_none():
+    from analyzer.module_resolver import ModuleResolver
+
+    mr = ModuleResolver([{"relative_path": "app.py"}])
+    res = mr.resolve_import("app.py", {"import_type": "import", "module": "sqlite3"})
+    assert res[0]["target_path"] == "" and res[0]["is_stdlib"] is True
