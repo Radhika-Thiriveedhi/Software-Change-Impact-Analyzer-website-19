@@ -44,3 +44,13 @@ def test_metadata_counts_loc():
     sample = Path(__file__).resolve().parent.parent / "sample_projects" / "ecommerce_app" / "app.py"
     meta = extract_file_metadata(sample, "app.py")
     assert meta["code_lines"] > 0 and meta["file_size"] > 0
+
+
+def test_project_scanner_hashes(tmp_path):
+    from scanner.project_scanner import scan_project_directory
+
+    (tmp_path / "mod.py").write_text("def hello():\n    return 1\n", encoding="utf-8")
+    (tmp_path / "__pycache__").mkdir()
+    (tmp_path / "__pycache__" / "mod.cpython-311.pyc").write_bytes(b"123")
+    res = scan_project_directory(tmp_path)
+    assert res["stats"]["file_count"] == 1 and res["files"][0]["sha256_hash"]
