@@ -61,3 +61,15 @@ def test_regression_api_headers(app_factory):
 def test_empty_regression_api(app_factory):
     data = app_factory("rpemp").test_client().get("/api/analytics/regression-priority").get_json()
     assert data["regression_summary"]["total_projects"] == 0 and "No analyzed" in data["regression_summary"]["headline"]
+
+
+def test_mixed_abc_portfolio_rollup():
+    a = audit_project_regression_priority({"id": 1, "name": "A"}, [], cycle_count=0)
+    b = audit_project_regression_priority({"id": 2, "name": "B"}, [], cycle_count=1)
+    c = audit_project_regression_priority({"id": 3, "name": "C"}, [], cycle_count=2)
+    rep = summarize_portfolio_regression_priority([a, b, c])
+    assert rep["grade_counts"] == {"A": 1, "B": 1, "C": 1} and "Grades A:1 B:1 C:1" in format_regression_headline(rep)
+
+
+def test_zero_limit_shortlist():
+    assert shortlist_priority_modules([{"file_path": "a.py", "risk_score": 80.0}], limit=0) == []
