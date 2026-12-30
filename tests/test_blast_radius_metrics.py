@@ -14,3 +14,8 @@ def test_blast_headline_empty_and_populated():
     assert "No analyzed" in format_blast_headline({"project_count": 0})
     msg = format_blast_headline({"project_count": 3, "avg_pressure": 38.5, "elevated_count": 1})
     assert "3 project(s)" in msg and "1 elevated" in msg
+
+
+def test_api_project_blast_missing_404(app_factory):
+    c = app_factory("bl404").test_client()
+    assert c.get("/api/projects/9999/blast-radius").status_code == 404
