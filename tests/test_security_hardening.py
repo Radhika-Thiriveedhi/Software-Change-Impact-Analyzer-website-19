@@ -83,3 +83,8 @@ def test_sanitize_csv_whitespace_prefixes():
     assert sanitize_csv_cell("\rHYPERLINK()").startswith("'")
     assert sanitize_csv_cell("-42").startswith("'")
     assert sanitize_csv_cell("@cmd").startswith("'")
+
+
+def test_cookie_httponly_and_samesite_defaults(app_factory):
+    cfg = app_factory("ck").config
+    assert cfg["SESSION_COOKIE_HTTPONLY"] is True and cfg["SESSION_COOKIE_SAMESITE"] == "Lax"
