@@ -1,4 +1,4 @@
-/* Interactive Cytoscape.js Function-Level Call Graph */
+/* Interactive Cytoscape.js Function-Level Call Graph (Zero innerHTML) */
 
 document.addEventListener('DOMContentLoaded', () => {
   const container = document.getElementById('functionCyCanvas');
@@ -9,6 +9,18 @@ document.addEventListener('DOMContentLoaded', () => {
   const fitBtn = document.getElementById('fnGraphFitBtn');
   const inspectorEl = document.getElementById('fnInspectorPanel');
   let cyFn = null;
+
+  const makeBox = (label, value, colCls = 'col-6') => {
+    const col = document.createElement('div');
+    col.className = colCls;
+    const box = document.createElement('div');
+    box.className = 'p-2 border rounded bg-light';
+    const strong = document.createElement('strong');
+    strong.textContent = `${label}: `;
+    box.append(strong, document.createTextNode(String(value)));
+    col.appendChild(box);
+    return col;
+  };
 
   const loadFunctionGraph = async () => {
     const focusFile = fileSelect ? fileSelect.value : '';
@@ -21,10 +33,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (cyFn) cyFn.destroy();
     if (!nodes.length) {
-      container.innerHTML = '<div class="d-flex h-100 align-items-center justify-content-center text-muted p-4">No cross-function calls discovered for this filter.</div>';
+      const msg = document.createElement('div');
+      msg.className = 'd-flex h-100 align-items-center justify-content-center text-muted p-4';
+      msg.textContent = 'No cross-function calls discovered for this filter.';
+      container.replaceChildren(msg);
       return;
     }
-    container.innerHTML = '';
+    container.replaceChildren();
 
     cyFn = cytoscape({
       container,
@@ -35,18 +50,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
     cyFn.on('tap', 'node', (evt) => {
       const d = evt.target.data();
-      if (inspectorEl) {
-        inspectorEl.innerHTML = `
-          <span class="is-badge badge-high mb-2">Function / Method</span>
-          <h6 class="fw-bold is-mono mb-1">${d.label}</h6>
-          <div class="small text-muted mb-3">${d.file_path} (line ${d.line_start})</div>
-          <div class="row g-2 small">
-            <div class="col-6"><div class="p-2 border rounded bg-light"><strong>Callers:</strong> ${d.fan_in}</div></div>
-            <div class="col-6"><div class="p-2 border rounded bg-light"><strong>Callees:</strong> ${d.fan_out}</div></div>
-            <div class="col-12"><div class="p-2 border rounded bg-light"><strong>Cyclomatic Complexity:</strong> ${d.complexity}</div></div>
-          </div>
-        `;
-      }
+      if (!inspectorEl) return;
+      const badge = document.createElement('span');
+      badge.className = 'is-badge badge-high mb-2';
+      badge.textContent = 'Function / Method';
+      const title = document.createElement('h6');
+      title.className = 'fw-bold is-mono mb-1';
+      title.textContent = d.label || '';
+      const sub = document.createElement('div');
+      sub.className = 'small text-muted mb-3';
+      sub.textContent = `${d.file_path} (line ${d.line_start})`;
+      const row = document.createElement('div');
+      row.className = 'row g-2 small';
+      row.append(
+        makeBox('Callers', d.fan_in),
+        makeBox('Callees', d.fan_out),
+        makeBox('Cyclomatic Complexity', d.complexity, 'col-12'),
+      );
+      inspectorEl.replaceChildren(badge, title, sub, row);
     });
   };
 
