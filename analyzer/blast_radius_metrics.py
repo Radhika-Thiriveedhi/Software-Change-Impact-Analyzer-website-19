@@ -26,3 +26,20 @@ def classify_blast_tier(pressure: float) -> str:
     if pressure >= 20.0:
         return "Moderate Coupling"
     return "Localized Safe"
+
+
+def rank_critical_targets(risk_rows: list[dict[str, Any]], limit: int = 5) -> list[dict[str, Any]]:
+    """Return modules ordered by downstream fan-in leverage and risk score."""
+    ordered = sorted(
+        risk_rows,
+        key=lambda r: (-int(r.get("fan_in") or 0), -float(r.get("risk_score") or 0.0), r.get("file_path", "")),
+    )
+    return [
+        {
+            "file_path": r.get("file_path", ""),
+            "fan_in": int(r.get("fan_in") or 0),
+            "risk_score": round(float(r.get("risk_score") or 0.0), 2),
+            "risk_level": r.get("risk_level", "Low"),
+        }
+        for r in ordered[: max(0, limit)]
+    ]
