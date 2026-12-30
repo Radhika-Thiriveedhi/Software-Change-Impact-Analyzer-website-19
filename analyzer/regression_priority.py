@@ -39,3 +39,27 @@ def shortlist_priority_modules(risk_rows: list[dict[str, Any]], limit: int = 5) 
         )
     items.sort(key=lambda x: (-x["priority_score"], x["file_path"]))
     return items[: max(0, limit)]
+
+
+def audit_project_regression_priority(
+    project: dict[str, Any],
+    risk_rows: list[dict[str, Any]],
+    cycle_count: int = 0,
+) -> dict[str, Any]:
+    """Audit regression verification focus and Grade (A/B/C) for one project."""
+    ranked = shortlist_priority_modules(risk_rows, limit=5)
+    p0_count = sum(1 for item in ranked if item["tier"].startswith("P0"))
+    if p0_count >= 2 or cycle_count >= 2:
+        grade = "C"
+    elif p0_count == 1 or cycle_count == 1:
+        grade = "B"
+    else:
+        grade = "A"
+    return {
+        "project_id": project.get("id"),
+        "project_name": project.get("name", ""),
+        "grade": grade,
+        "p0_module_count": p0_count,
+        "cycle_count": int(cycle_count),
+        "shortlist": ranked,
+    }
