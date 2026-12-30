@@ -37,3 +37,22 @@ def test_module_resolver_external_none():
     mr = ModuleResolver([{"relative_path": "app.py"}])
     res = mr.resolve_import("app.py", {"import_type": "import", "module": "sqlite3"})
     assert res[0]["target_path"] == "" and res[0]["is_stdlib"] is True
+
+
+def test_propagation_hop_distance():
+    import networkx as nx
+    from analyzer.change_propagation_analyzer import trace_change_propagation
+
+    g = nx.DiGraph([("routes.py", "services.py"), ("services.py", "db.py")])
+    prop = trace_change_propagation(g, ["db.py"])
+    dists = {r["affected_file"]: r["distance"] for r in prop["propagation_records"]}
+    assert dists["services.py"] == 1 and dists["routes.py"] == 2
+
+
+def test_propagation_multi_root():
+    import networkx as nx
+    from analyzer.change_propagation_analyzer import trace_change_propagation
+
+    g = nx.DiGraph([("api.py", "svc1.py"), ("api.py", "svc2.py")])
+    prop = trace_change_propagation(g, ["svc1.py", "svc2.py"])
+    assert len(prop["propagation_records"]) == 1 and prop["propagation_records"][0]["distance"] == 1
