@@ -23,3 +23,10 @@ def test_api_impact_string_target_normalized(app_factory):
     pid = c.get("/api/projects").get_json()["projects"][0]["id"]
     res = c.post(f"/api/impact/{pid}", json={"target_files": "database.py"})
     assert res.status_code == 200 and res.get_json()["impact"]["summary"]["direct_count"] >= 3
+
+
+def test_api_impact_empty_targets_zero(app_factory):
+    c = app_factory("impemp", seed_sample="ecommerce_app").test_client()
+    pid = c.get("/api/projects").get_json()["projects"][0]["id"]
+    res = c.post(f"/api/impact/{pid}", json={"target_files": []})
+    assert res.status_code == 200 and res.get_json()["impact"]["blast_radius_pct"] == 0.0
