@@ -35,3 +35,7 @@ Open `http://127.0.0.1:5050` in your browser. You can immediately click **Scan E
 ```bash
 pytest
 ```
+
+## Automated QA & CI
+
+GitHub Actions runs `scripts/check_quality.py`, `scripts/verify_platform.py`, and `pytest -q` on every commit and PR.
