@@ -13,3 +13,18 @@ def test_verify_platform_smoke_succeeds():
 
     out = run_smoke_verification()
     assert out["ok"] is True and out["project_count"] >= 2 and out["file_count"] >= 10
+
+
+def test_quality_cli_subprocess_zero():
+    import subprocess, sys
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    res = subprocess.run([sys.executable, str(root / "scripts" / "check_quality.py")], capture_output=True, text=True)
+    assert res.returncode == 0 and "code_dupes=0" in res.stdout
+
+
+def test_smoke_reports_two_projects_minimum():
+    from scripts.verify_platform import run_smoke_verification
+
+    assert run_smoke_verification()["project_count"] >= 2
