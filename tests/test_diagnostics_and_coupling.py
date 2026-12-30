@@ -30,3 +30,9 @@ def test_coupling_auditor_tie_order():
         {"file_path": "a.py", "fan_in": 2, "fan_out": 2, "risk_score": 50.0, "risk_level": "Medium"},
     ], limit=2)
     assert ranked[0]["file_path"] == "a.py"
+
+
+def test_coupling_auditor_empty_safe():
+    from analyzer.coupling_auditor import rank_high_coupling_modules
+
+    assert rank_high_coupling_modules([], limit=5) == []
