@@ -1,0 +1,62 @@
+"""REST JSON API endpoints for ImpactScope projects, overviews, and diagnostics."""
+
+from flask import Blueprint, current_app, jsonify
+
+from analyzer.coupling_auditor import rank_high_coupling_modules
+from analyzer.diagnostics import classify_dependency_density, summarize_portfolio_health
+from services.analysis_service import AnalysisService
+from services.project_service import ProjectService
+from utils.security import audit_runtime_config
+
+api_bp = Blueprint("api", __name__, url_prefix="/api")
+
+
+@api_bp.route("/health")
+def api_health():
+    """Return portfolio health metrics and active runtime security status."""
+    projects = ProjectService.list_projects()
+    summary = summarize_portfolio_health(projects)
+    return jsonify(
+        {
+            "ok": True,
+            "app": current_app.config.get("APP_NAME", "ImpactScope"),
+            "portfolio": summary,
+            "security": audit_runtime_config(current_app.config),
+        }
+    )
+
+
+@api_bp.route("/projects")
+def api_projects():
+    """List all analyzed projects in JSON form."""
+    projects = ProjectService.list_projects()
+    return jsonify({"ok": True, "count": len(projects), "projects": projects})
+
+
+@api_bp.route("/projects/<int:project_id>/overview")
+def api_project_overview(project_id: int):
+    """Return complete project architecture overview or 404."""
+    try:
+        ov = AnalysisService.get_project_overview(project_id)
+    except ValueError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 404
+    gm = ov["graph_metrics"]
+    return jsonify(
+        {
+            "ok": True,
+            "project": ov["project"],
+            "file_count": len(ov["files"]),
+            "function_count": len(ov["functions"]),
+            "dependency_count": len(ov["dependencies"]),
+            "cycle_count": ov["cycles"]["cycle_count"],
+            "density_label": classify_dependency_density(gm.get("node_count", 0), gm.get("edge_count", 0)),
+            "top_coupling": rank_high_coupling_modules(ov["risk_results"], limit=5),
+        }
+    )
+
+
+@api_bp.route("/diagnostics")
+def api_diagnostics():
+    """Return cross-project architecture diagnostics summary."""
+    projects = ProjectService.list_projects()
+    return jsonify({"ok": True, "diagnostics": summarize_portfolio_health(projects)})
