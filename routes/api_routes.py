@@ -5,6 +5,7 @@ from flask import Blueprint, current_app, jsonify
 from analyzer.coupling_auditor import rank_high_coupling_modules
 from analyzer.blast_radius_metrics import format_blast_headline, summarize_portfolio_blast_radius, summarize_project_blast_profile
 from analyzer.diagnostics import classify_dependency_density, summarize_portfolio_health
+from analyzer.regression_priority import audit_project_regression_priority, format_regression_headline, summarize_portfolio_regression_priority
 from services.analysis_service import AnalysisService
 from services.project_service import ProjectService
 from utils.security import audit_runtime_config
@@ -85,3 +86,27 @@ def api_project_blast_radius(project_id: int):
         return jsonify({"ok": False, "error": str(exc)}), 404
     profile = summarize_project_blast_profile(ov["project"], ov["risk_results"], ov["cycles"]["cycle_count"])
     return jsonify({"ok": True, "profile": profile})
+
+
+@api_bp.route("/analytics/regression-priority")
+def api_portfolio_regression_priority():
+    """Return portfolio-wide QA regression testing priority across projects."""
+    projects = ProjectService.list_projects()
+    audits = []
+    for prj in projects:
+        ov = AnalysisService.get_project_overview(int(prj["id"]))
+        audits.append(audit_project_regression_priority(prj, ov["risk_results"], ov["cycles"]["cycle_count"]))
+    summary = summarize_portfolio_regression_priority(audits)
+    summary["headline"] = format_regression_headline(summary)
+    return jsonify({"ok": True, "regression_summary": summary, "projects": audits})
+
+
+@api_bp.route("/projects/<int:project_id>/regression-priority")
+def api_project_regression_priority(project_id: int):
+    """Return prioritized QA test focus for a single analyzed project."""
+    try:
+        ov = AnalysisService.get_project_overview(project_id)
+    except ValueError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 404
+    audit = audit_project_regression_priority(ov["project"], ov["risk_results"], ov["cycles"]["cycle_count"])
+    return jsonify({"ok": True, "audit": audit})
