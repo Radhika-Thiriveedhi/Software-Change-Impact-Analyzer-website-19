@@ -20,3 +20,11 @@ def test_priority_score_and_tiers():
     assert s >= 70.0 and classify_verification_tier(s) == "P0 Critical Smoke"
     assert classify_verification_tier(50.0) == "P1 Full Regression"
     assert classify_verification_tier(15.0) == "P2 Standard Coverage"
+
+
+def test_shortlist_descending_order():
+    res = shortlist_priority_modules([
+        {"file_path": "low.py", "fan_in": 0, "complexity_score": 1, "risk_score": 5.0},
+        {"file_path": "high.py", "fan_in": 6, "complexity_score": 12, "risk_score": 90.0, "cycle_involvement": 1},
+    ], limit=1)
+    assert len(res) == 1 and res[0]["file_path"] == "high.py"
