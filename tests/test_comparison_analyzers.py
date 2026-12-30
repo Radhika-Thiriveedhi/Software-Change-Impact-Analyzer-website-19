@@ -44,3 +44,10 @@ def test_func_diff_body_vs_unchanged():
     new = "def a():\n    return 9\n\ndef b():\n    return 2\n"
     diff = analyze_function_diff(old, new)
     assert len(diff["body_modified"]) == 1
+
+
+def test_func_diff_removed_detection():
+    from comparison.function_diff_analyzer import analyze_function_diff
+
+    diff = analyze_function_diff("def obsolete():\n    pass\n", "def fresh():\n    pass\n")
+    assert "obsolete" in diff["removed"] and "fresh" in diff["added"]
