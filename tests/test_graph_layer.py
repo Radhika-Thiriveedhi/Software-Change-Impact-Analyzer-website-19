@@ -96,3 +96,10 @@ def test_graph_metrics_components_count():
     g.add_node("isolated.py")
     m = compute_graph_metrics(g)
     assert m["node_count"] == 3 and m["connected_components"] == 2
+
+
+def test_graph_metrics_empty_safe():
+    import networkx as nx
+    from graph.graph_metrics import compute_graph_metrics
+
+    assert compute_graph_metrics(nx.DiGraph())["node_count"] == 0
