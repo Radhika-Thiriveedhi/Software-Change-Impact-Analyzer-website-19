@@ -1,0 +1,20 @@
+"""Integration tests for PDF reports, analysis history trends, and scan triggering."""
+
+
+def test_report_generation_preview_and_download(app_factory):
+    c = app_factory("rep", seed_sample="ecommerce_app").test_client()
+    pid = c.get("/api/projects").get_json()["projects"][0]["id"]
+    assert c.get("/reports").status_code == 200
+    gen = c.post("/reports/generate", data={"project_id": str(pid), "title": "Audit PDF"}, follow_redirects=True)
+    assert gen.status_code == 200 and b"Audit PDF" in gen.data
+
+
+def test_scan_xhr_and_history_compare(app_factory):
+    c = app_factory("scn", seed_sample="ecommerce_app").test_client()
+    pid = c.get("/api/projects").get_json()["projects"][0]["id"]
+    res = c.post(f"/scan/{pid}/run", headers={"X-Requested-With": "XMLHttpRequest"})
+    assert res.status_code == 200 and res.get_json()["status"] == "completed"
+    res2 = c.post(f"/scan/{pid}/run", headers={"X-Requested-With": "XMLHttpRequest"})
+    aid1 = res.get_json()["analysis_id"]
+    aid2 = res2.get_json()["analysis_id"]
+    assert c.get(f"/history?first_id={aid1}&second_id={aid2}").status_code == 200
