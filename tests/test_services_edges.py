@@ -36,3 +36,21 @@ def test_ecommerce_zero_cycles(app_factory):
     app = app_factory("ncyc", seed_sample="ecommerce_app")
     with app.app_context():
         assert DependencyService.get_circular_dependencies(1)["cycle_count"] == 0
+
+
+def test_compare_missing_project_raises(app_factory):
+    import pytest
+    from services.comparison_service import ComparisonService
+
+    app = app_factory("cmpmis")
+    with app.app_context():
+        with pytest.raises(ValueError):
+            ComparisonService.compare_projects(1, 2)
+
+
+def test_compare_history_missing_none(app_factory):
+    from services.analysis_service import AnalysisService
+
+    app = app_factory("hismis")
+    with app.app_context():
+        assert AnalysisService.compare_analysis_history(99, 100) is None
