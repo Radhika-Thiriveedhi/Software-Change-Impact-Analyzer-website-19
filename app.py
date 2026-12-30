@@ -2,7 +2,7 @@
 
 from typing import Optional
 
-from flask import Flask, render_template
+from flask import Flask, abort, render_template, request
 
 from config import Config
 from database.db import init_app as init_db_app
@@ -20,6 +20,7 @@ from routes.risk_routes import risk_bp
 from routes.scan_routes import scan_bp
 from routes.upload_routes import upload_bp
 from utils.helpers import format_bytes, risk_badge_class
+from utils.security import apply_security_headers, generate_csrf_token, validate_csrf_token
 
 
 def create_app(config_object: Optional[type] = None) -> Flask:
@@ -32,6 +33,21 @@ def create_app(config_object: Optional[type] = None) -> Flask:
     # Register Jinja helpers & globals
     app.jinja_env.filters["format_bytes"] = format_bytes
     app.jinja_env.filters["risk_badge"] = risk_badge_class
+    app.jinja_env.globals["csrf_token"] = generate_csrf_token
+
+    @app.before_request
+    def verify_csrf_on_mutation():
+        if not app.config.get("WTF_CSRF_ENABLED", True):
+            return None
+        if request.method in ("POST", "PUT", "PATCH", "DELETE"):
+            tok = request.form.get("csrf_token") or request.headers.get("X-CSRFToken")
+            if not validate_csrf_token(tok):
+                abort(403)
+        return None
+
+    @app.after_request
+    def _attach_sec_headers(resp):
+        return apply_security_headers(resp)
 
     @app.context_processor
     def inject_navigation_context():

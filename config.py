@@ -30,6 +30,9 @@ class Config:
     ALLOWED_EXTENSIONS = {"zip"}
 
     JSON_SORT_KEYS = False
+    WTF_CSRF_ENABLED = True
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
 
 
 class TestConfig(Config):
