@@ -51,3 +51,11 @@ def test_api_single_project_blast_profile(app_factory):
 def test_empty_portfolio_blast_summary():
     out = summarize_portfolio_blast_radius([])
     assert out["project_count"] == 0 and out["max_pressure"] == 0.0
+
+
+def test_rank_critical_targets_sorting():
+    ranked = rank_critical_targets([
+        {"file_path": "a.py", "fan_in": 1, "risk_score": 40.0},
+        {"file_path": "b.py", "fan_in": 4, "risk_score": 60.0},
+    ], limit=1)
+    assert len(ranked) == 1 and ranked[0]["file_path"] == "b.py"
