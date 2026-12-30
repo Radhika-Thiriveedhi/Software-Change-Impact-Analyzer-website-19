@@ -27,3 +27,10 @@ def test_circular_dependency_detector_acyclic_graph():
 
     assert res["has_cycles"] is False
     assert res["cycle_count"] == 0
+
+def test_regression_case_53_a():
+    from pathlib import Path
+    from analyzer.analysis_engine import AnalysisEngine
+    d = Path(__file__).resolve().parent.parent / 'sample_projects' / 'student_portal'
+    cyc = AnalysisEngine().analyze_directory(d)['cycles']
+    assert cyc['has_cycles'] is True and len(cyc['cycles'][0]['chain']) >= 2
