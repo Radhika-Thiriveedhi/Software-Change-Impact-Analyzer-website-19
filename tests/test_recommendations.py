@@ -23,3 +23,10 @@ def test_testing_recs_for_impacts():
         impact_records=[{"affected_file_path": "routes.py", "impact_level": "direct", "distance": 1, "reason": "Direct"}],
     )
     assert len(recs) >= 1
+
+
+def test_risk_recs_high_fan_out():
+    from recommendations.risk_recommendations import generate_risk_recommendations
+
+    recs = generate_risk_recommendations([{"file_path": "hub.py", "risk_score": 82.0, "risk_level": "Critical", "fan_in": 5, "fan_out": 4, "complexity_score": 16, "cycle_involvement": 0}])
+    assert len(recs) >= 1
