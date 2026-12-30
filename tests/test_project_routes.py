@@ -31,3 +31,12 @@ def test_reject_missing_local_path(app_factory):
     c = app_factory("locbad").test_client()
     resp = c.post("/projects/create", data={"mode": "local_path", "name": "Missing", "local_path": "Z:/does/not/exist/anywhere"}, follow_redirects=True)
     assert resp.status_code == 200 and c.get("/api/projects").get_json()["count"] == 0
+
+
+def test_project_context_switcher_param(app_factory):
+    c = app_factory("sw").test_client()
+    c.post("/load-sample/ecommerce_app", follow_redirects=True)
+    c.post("/load-sample/student_portal", follow_redirects=True)
+    ids = [p["id"] for p in c.get("/api/projects").get_json()["projects"]]
+    assert len(ids) == 2
+    assert c.get(f"/analysis?project_id={ids[-1]}").status_code == 200
