@@ -40,3 +40,9 @@ def test_project_context_switcher_param(app_factory):
     ids = [p["id"] for p in c.get("/api/projects").get_json()["projects"]]
     assert len(ids) == 2
     assert c.get(f"/analysis?project_id={ids[-1]}").status_code == 200
+
+
+def test_missing_project_scan_graceful(app_factory):
+    c = app_factory("scn404").test_client()
+    r = c.post("/scan/9999/run", headers={"X-Requested-With": "XMLHttpRequest"})
+    assert r.status_code == 400 and r.get_json()["status"] == "error"
