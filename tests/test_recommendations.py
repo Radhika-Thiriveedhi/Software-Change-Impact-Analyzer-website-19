@@ -13,3 +13,13 @@ def test_recommendations_prioritize_cycles_and_hotspots():
 def test_recommendations_clean_safe():
     recs = build_recommendations(risk_results=[], cycles=[], impact_records=[])
     assert isinstance(recs, list)
+
+
+def test_testing_recs_for_impacts():
+    from recommendations.testing_recommendations import generate_testing_recommendations
+
+    recs = generate_testing_recommendations(
+        [{"file_path": "routes.py", "risk_score": 72.0, "risk_level": "High", "fan_in": 2, "fan_out": 2}],
+        impact_records=[{"affected_file_path": "routes.py", "impact_level": "direct", "distance": 1, "reason": "Direct"}],
+    )
+    assert len(recs) >= 1
