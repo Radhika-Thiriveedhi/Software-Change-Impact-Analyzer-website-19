@@ -25,3 +25,9 @@ def test_create_project_local_path(app_factory):
     sample = str(Path(__file__).resolve().parent.parent / "sample_projects" / "ecommerce_app")
     resp = c.post("/projects/create", data={"mode": "local_path", "name": "Direct Local App", "local_path": sample, "version_label": "v1.1"}, follow_redirects=True)
     assert resp.status_code == 200 and b"Direct Local App" in resp.data
+
+
+def test_reject_missing_local_path(app_factory):
+    c = app_factory("locbad").test_client()
+    resp = c.post("/projects/create", data={"mode": "local_path", "name": "Missing", "local_path": "Z:/does/not/exist/anywhere"}, follow_redirects=True)
+    assert resp.status_code == 200 and c.get("/api/projects").get_json()["count"] == 0
