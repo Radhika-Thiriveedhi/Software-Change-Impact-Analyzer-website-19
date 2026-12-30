@@ -79,3 +79,8 @@ def test_mixed_portfolio_pressure_rollup():
     p2 = summarize_project_blast_profile({"id": 2, "name": "RiskyApp"}, [{"file_path": "b.py", "risk_level": "Critical", "risk_score": 90.0}], cycle_count=3)
     rep = summarize_portfolio_blast_radius([p1, p2])
     assert rep["project_count"] == 2 and rep["elevated_count"] == 1 and rep["max_pressure"] >= 45.0
+
+
+def test_project_profile_empty_risks():
+    prof = summarize_project_blast_profile({"id": 7, "name": "Empty"}, [], cycle_count=0)
+    assert prof["blast_tier"] == "Localized Safe" and prof["top_targets"] == []
