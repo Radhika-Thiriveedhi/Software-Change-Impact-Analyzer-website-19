@@ -132,41 +132,17 @@ def health_check() -> bool:
             encoding="utf-8",
         )
 
-        (v2_dir / "services.py").write_text(
-            '''"""Business service layer orchestrating orders, inventory, and payments (v2.0)."""
-
-from database import execute_query
-from models import Order, Product
-from payment import charge_customer
-from utils import calculate_discount, format_currency
-
-
-def create_order(customer_email: str, product: Product, quantity: int, promo_code: str = "") -> dict:
-    """Validate stock, compute totals, charge payment, and persist an order."""
-    if quantity <= 0:
-        raise ValueError("Quantity must be greater than zero")
-
-    unit_price = calculate_discount(product.price, promo_code)
-    total = round(unit_price * quantity, 2)
-    order = Order(customer_email=customer_email, product_id=product.id, quantity=quantity, total=total)
-    execute_query(
-        "INSERT INTO orders (email, product_id, quantity, total) VALUES (?, ?, ?, ?)",
-        (order.customer_email, order.product_id, order.quantity, order.total),
-    )
-    payment_receipt = charge_customer(order_id=product.id, amount=total)
-    return {
-        "order": order.to_dict(),
-        "formatted_total": format_currency(total),
-        "payment": payment_receipt,
-    }
-
-
-def list_recent_orders(limit: int = 20) -> list[dict]:
-    """Fetch recent orders ordered newest-first."""
-    return execute_query("SELECT * FROM orders ORDER BY id DESC LIMIT ?", (limit,))
-''',
-            encoding="utf-8",
+        base_services = (sample_src / "services.py").read_text(encoding="utf-8")
+        v2_services = base_services.replace(
+            "from utils import calculate_discount, format_currency\n",
+            "from payment import charge_customer\nfrom utils import calculate_discount, format_currency\n",
+            1,
+        ).replace(
+            '    return {\n        "order": order.to_dict(),\n        "formatted_total": format_currency(total),\n    }',
+            '    payment_receipt = charge_customer(order_id=product.id, amount=total)\n    return {\n        "order": order.to_dict(),\n        "formatted_total": format_currency(total),\n        "payment": payment_receipt,\n    }',
+            1,
         )
+        (v2_dir / "services.py").write_text(v2_services, encoding="utf-8")
 
         v2_id = ProjectModel.create(
             name="Ecommerce Backend",

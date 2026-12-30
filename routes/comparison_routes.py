@@ -62,15 +62,16 @@ def compare_sample_demo():
     return redirect(url_for("comparison.comparison_results", base_id=base_id, target_id=target_id))
 
 
-def _load_comparison_or_redirect():
+def _load_comparison_or_redirect(persist_default: bool = False):
     base_id = request.args.get("base_id", type=int)
     target_id = request.args.get("target_id", type=int)
     ok, err = validate_comparison_pair(base_id, target_id)
     if not ok:
         flash(err, "warning")
         return None
+    persist = True if persist_default else (request.args.get("persist") == "1")
     try:
-        return ComparisonService.compare_projects(base_id, target_id, persist=(request.args.get("persist") == "1"))
+        return ComparisonService.compare_projects(base_id, target_id, persist=persist)
     except ValueError as exc:
         flash(str(exc), "danger")
         return None
@@ -79,16 +80,8 @@ def _load_comparison_or_redirect():
 @comparison_bp.route("/compare/results")
 def comparison_results():
     """Render high-level comparison metrics, added/deleted/modified lists, and downstream impact."""
-    base_id = request.args.get("base_id", type=int)
-    target_id = request.args.get("target_id", type=int)
-    ok, err = validate_comparison_pair(base_id, target_id)
-    if not ok:
-        flash(err, "warning")
-        return redirect(url_for("comparison.compare_versions"))
-    try:
-        comparison = ComparisonService.compare_projects(base_id, target_id, persist=True)
-    except ValueError as exc:
-        flash(str(exc), "danger")
+    comparison = _load_comparison_or_redirect(persist_default=True)
+    if comparison is None:
         return redirect(url_for("comparison.compare_versions"))
     return render_template("comparison/comparison_results.html", comparison=comparison)
 

@@ -2,7 +2,7 @@
 
 from typing import Any, Optional
 
-from database.db import query_all, query_one, transaction
+from database.db import execute_insert, query_all, query_one
 from utils.helpers import utc_now_str
 
 
@@ -20,38 +20,28 @@ class ReportModel:
         analysis_id: Optional[int] = None,
         db_path: Optional[str] = None,
     ) -> int:
-        now = utc_now_str()
-        with transaction(db_path) as conn:
-            cur = conn.execute(
-                """
-                INSERT INTO reports (project_id, analysis_id, title, report_type, file_path, file_size, summary_text, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                (project_id, analysis_id, title, report_type, str(file_path), file_size, summary_text, now),
-            )
-            return int(cur.lastrowid)
+        return execute_insert(
+            """
+            INSERT INTO reports (project_id, analysis_id, title, report_type, file_path, file_size, summary_text, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (project_id, analysis_id, title, report_type, str(file_path), file_size, summary_text, utc_now_str()),
+            db_path=db_path,
+        )
 
     @staticmethod
     def list_all(project_id: Optional[int] = None, db_path: Optional[str] = None) -> list[dict[str, Any]]:
-        if project_id is not None:
-            return query_all(
-                """
-                SELECT r.*, p.name AS project_name, p.version_label
-                FROM reports r
-                JOIN projects p ON p.id = r.project_id
-                WHERE r.project_id = ?
-                ORDER BY r.id DESC
-                """,
-                (project_id,),
-                db_path=db_path,
-            )
+        where_clause = "WHERE r.project_id = ?" if project_id is not None else ""
+        params = (project_id,) if project_id is not None else ()
         return query_all(
-            """
+            f"""
             SELECT r.*, p.name AS project_name, p.version_label
             FROM reports r
             JOIN projects p ON p.id = r.project_id
+            {where_clause}
             ORDER BY r.id DESC
             """,
+            params,
             db_path=db_path,
         )
 

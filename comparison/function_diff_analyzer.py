@@ -19,27 +19,22 @@ def _collect_ast_function_bodies(source_text: str) -> dict[str, dict[str, Any]]:
     methods = extract_all_methods_from_tree(tree)
     meta_by_qname = {fn["qualified_name"]: fn for fn in (top_fns + methods)}
 
+    def _add_record(qname: str, fn_node: ast.AST) -> None:
+        meta = meta_by_qname.get(qname, {})
+        records[qname] = {
+            "qualified_name": qname,
+            "parameters": meta.get("parameters", []),
+            "complexity": meta.get("complexity", 1),
+            "ast_dump": ast.dump(fn_node, include_attributes=False),
+        }
+
     for node in tree.body:
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            qname = node.name
-            meta = meta_by_qname.get(qname, {})
-            records[qname] = {
-                "qualified_name": qname,
-                "parameters": meta.get("parameters", []),
-                "complexity": meta.get("complexity", 1),
-                "ast_dump": ast.dump(node, include_attributes=False),
-            }
+            _add_record(node.name, node)
         elif isinstance(node, ast.ClassDef):
             for child in node.body:
                 if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                    qname = f"{node.name}.{child.name}"
-                    meta = meta_by_qname.get(qname, {})
-                    records[qname] = {
-                        "qualified_name": qname,
-                        "parameters": meta.get("parameters", []),
-                        "complexity": meta.get("complexity", 1),
-                        "ast_dump": ast.dump(child, include_attributes=False),
-                    }
+                    _add_record(f"{node.name}.{child.name}", child)
     return records
 
 
