@@ -22,3 +22,12 @@ def test_neighborhood_filter_direct():
     ana = AnalysisEngine().analyze_directory(sample_dir)
     nb = build_file_neighborhood_graph(ana["graph"], "database.py")
     assert "models.py" in nb["direct_dependents"]
+
+
+def test_circular_cycle_ordering():
+    import networkx as nx
+    from analyzer.circular_dependency_detector import detect_circular_dependencies
+
+    g = nx.DiGraph([("a.py", "b.py"), ("b.py", "a.py")])
+    cyc = detect_circular_dependencies(g)
+    assert cyc["has_cycles"] is True and cyc["cycle_count"] == 1
