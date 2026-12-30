@@ -75,3 +75,14 @@ def summarize_portfolio_blast_radius(profiles: list[dict[str, Any]]) -> dict[str
         "max_pressure": round(max(scores), 2),
         "elevated_count": elevated,
     }
+
+
+def format_blast_headline(summary: dict[str, Any]) -> str:
+    """Format concise portfolio blast-radius posture headline."""
+    cnt = int(summary.get("project_count") or 0)
+    if cnt == 0:
+        return "No analyzed projects yet."
+    return (
+        f"{cnt} project(s) analyzed · avg pressure {summary.get('avg_pressure', 0.0)} "
+        f"· {summary.get('elevated_count', 0)} elevated exposure"
+    )
