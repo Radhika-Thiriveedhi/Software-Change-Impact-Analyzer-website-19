@@ -29,3 +29,11 @@ def test_module_index_resolution():
     mr = ModuleResolver(files)
     res = mr.resolve_import("app.py", {"import_type": "import", "module": "models"})
     assert res[0]["target_path"] == "models.py"
+
+
+def test_module_resolver_external_none():
+    from analyzer.module_resolver import ModuleResolver
+
+    mr = ModuleResolver([{"relative_path": "app.py"}])
+    res = mr.resolve_import("app.py", {"import_type": "import", "module": "sqlite3"})
+    assert res[0]["target_path"] == "" and res[0]["is_stdlib"] is True
