@@ -89,3 +89,7 @@
   border-color: var(--is-terracotta);
   background-color: var(--is-terracotta-soft);
 }
+
+.is-chart-panel {
+  min-height: 210px;
+}
