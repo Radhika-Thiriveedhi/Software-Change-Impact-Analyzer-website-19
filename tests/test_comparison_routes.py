@@ -17,3 +17,9 @@ def test_compare_identical_pair_rejected(app_factory):
     pid = c.get("/api/projects").get_json()["projects"][0]["id"]
     resp = c.post("/compare", data={"mode": "existing", "base_project_id": str(pid), "target_project_id": str(pid)}, follow_redirects=True)
     assert resp.status_code == 200
+
+
+def test_comparison_missing_query_args_redirects(app_factory):
+    c = app_factory("cmpm").test_client()
+    for path in ("/compare/results", "/compare/changes", "/compare/affected"):
+        assert c.get(path, follow_redirects=True).status_code == 200
