@@ -12,3 +12,11 @@ def test_martin_instability_and_ranking():
         {"file_path": "b.py", "fan_in": 4, "fan_out": 2, "risk_score": 70.0, "risk_level": "High"},
     ], limit=1)
     assert len(ranked) == 1 and ranked[0]["file_path"] == "b.py" and ranked[0]["total_coupling"] == 6
+
+
+def test_portfolio_health_and_density():
+    assert classify_dependency_density(1, 0) == "Isolated"
+    assert classify_dependency_density(5, 10) == "Tightly Coupled"
+    assert classify_dependency_density(10, 5) == "Modular"
+    res = summarize_portfolio_health([{"name": "App1", "file_count": 6, "local_dep_count": 9, "latest_max_risk": 65.0}])
+    assert res["total_projects"] == 1 and res["elevated_count"] == 1 and res["avg_max_risk"] == 65.0
