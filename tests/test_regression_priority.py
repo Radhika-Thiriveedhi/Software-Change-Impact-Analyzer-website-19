@@ -34,3 +34,10 @@ def test_api_portfolio_regression_seeded(app_factory):
     c = app_factory("rp1", seed_sample="ecommerce_app").test_client()
     data = c.get("/api/analytics/regression-priority").get_json()
     assert data["ok"] is True and data["regression_summary"]["total_projects"] == 1
+
+
+def test_api_single_project_regression(app_factory):
+    c = app_factory("rp2", seed_sample="student_portal").test_client()
+    pid = c.get("/api/projects").get_json()["projects"][0]["id"]
+    audit = c.get(f"/api/projects/{pid}/regression-priority").get_json()["audit"]
+    assert audit["project_id"] == pid and audit["grade"] in {"A", "B", "C"}
