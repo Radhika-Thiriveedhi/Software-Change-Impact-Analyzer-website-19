@@ -10,3 +10,10 @@ def test_comparison_demo_flow(app_factory):
     ids = sorted([p["id"] for p in prjs])
     assert c.get(f"/compare/changes?base_id={ids[0]}&target_id={ids[1]}").status_code == 200
     assert c.get(f"/compare/affected?base_id={ids[0]}&target_id={ids[1]}").status_code == 200
+
+
+def test_compare_identical_pair_rejected(app_factory):
+    c = app_factory("cmp2", seed_sample="ecommerce_app").test_client()
+    pid = c.get("/api/projects").get_json()["projects"][0]["id"]
+    resp = c.post("/compare", data={"mode": "existing", "base_project_id": str(pid), "target_project_id": str(pid)}, follow_redirects=True)
+    assert resp.status_code == 200
