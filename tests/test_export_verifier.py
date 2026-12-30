@@ -31,3 +31,9 @@ def test_json_export_validation_edges(tmp_path):
     bad = tmp_path / "bad.json"
     bad.write_text('{"unrelated": 1}', encoding="utf-8")
     assert verify_export_artifact(bad)["valid"] is False
+
+
+def test_csv_export_header_only_valid(tmp_path):
+    p = tmp_path / "hdr.csv"
+    p.write_text("source_path,target_path\n", encoding="utf-8")
+    assert verify_export_artifact(p)["valid"] is True
