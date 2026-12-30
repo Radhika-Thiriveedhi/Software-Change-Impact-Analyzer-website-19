@@ -46,3 +46,11 @@ def test_compare_missing_project_raises(app_factory):
     with app.app_context():
         with pytest.raises(ValueError):
             ComparisonService.compare_projects(1, 2)
+
+
+def test_compare_history_missing_none(app_factory):
+    from services.analysis_service import AnalysisService
+
+    app = app_factory("hismis")
+    with app.app_context():
+        assert AnalysisService.compare_analysis_history(99, 100) is None
