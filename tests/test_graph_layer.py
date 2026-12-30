@@ -64,3 +64,24 @@ def test_graph_serializer_roles():
     g = nx.DiGraph([("a.py", "b.py")])
     out = serialize_to_cytoscape(g, roles={"a.py": "direct", "b.py": "selected"})
     assert len(out["elements"]["nodes"]) == 2 and len(out["elements"]["edges"]) == 1
+
+
+def test_graphml_export_xml():
+    import networkx as nx
+    from graph.graph_exporter import export_graph_graphml
+
+    g = nx.DiGraph()
+    g.add_node("svc.py", module_name="svc", package_name="")
+    g.add_node("db.py", module_name="db", package_name="")
+    g.add_edge("svc.py", "db.py", weight=1, imported_names=["q"], import_types=["from"])
+    xml_txt = export_graph_graphml(g)
+    assert "graphml" in xml_txt and "svc.py" in xml_txt
+
+
+def test_graph_filter_all_returns_copy():
+    import networkx as nx
+    from graph.graph_filter import filter_dependency_graph
+
+    g = nx.DiGraph([("a.py", "b.py")])
+    out = filter_dependency_graph(g, filter_mode="all")
+    assert out["graph"].number_of_edges() == 1
