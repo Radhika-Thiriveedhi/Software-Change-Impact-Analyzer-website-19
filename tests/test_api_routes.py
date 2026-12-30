@@ -43,3 +43,10 @@ def test_api_overview_top_coupling_sorted(app_factory):
     pid = c.get("/api/projects").get_json()["projects"][0]["id"]
     top = c.get(f"/api/projects/{pid}/overview").get_json()["top_coupling"]
     assert all(top[i]["total_coupling"] >= top[i + 1]["total_coupling"] for i in range(len(top) - 1))
+
+
+def test_api_graph_payload_metadata(app_factory):
+    c = app_factory("apig", seed_sample="ecommerce_app").test_client()
+    pid = c.get("/api/projects").get_json()["projects"][0]["id"]
+    payload = c.get(f"/api/graph/{pid}?filter=all").get_json()
+    assert len(payload["elements"]["edges"]) >= 4
