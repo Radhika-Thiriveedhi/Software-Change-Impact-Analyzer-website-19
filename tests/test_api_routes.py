@@ -7,3 +7,12 @@ def test_api_health_and_projects_list(app_factory):
     assert h["ok"] is True and h["portfolio"]["total_projects"] == 1
     prjs = client.get("/api/projects").get_json()
     assert prjs["ok"] is True and prjs["count"] == 1
+
+
+def test_api_overview_and_404(app_factory):
+    client = app_factory("api2", seed_sample="ecommerce_app").test_client()
+    pid = client.get("/api/projects").get_json()["projects"][0]["id"]
+    ov = client.get(f"/api/projects/{pid}/overview").get_json()
+    assert ov["ok"] is True and ov["file_count"] >= 5 and len(ov["top_coupling"]) >= 1
+    assert client.get("/api/projects/9999/overview").status_code == 404
+    assert client.get("/api/diagnostics").get_json()["ok"] is True
