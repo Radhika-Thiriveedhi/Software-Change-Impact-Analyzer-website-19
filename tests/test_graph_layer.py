@@ -76,3 +76,12 @@ def test_graphml_export_xml():
     g.add_edge("svc.py", "db.py", weight=1, imported_names=["q"], import_types=["from"])
     xml_txt = export_graph_graphml(g)
     assert "graphml" in xml_txt and "svc.py" in xml_txt
+
+
+def test_graph_filter_all_returns_copy():
+    import networkx as nx
+    from graph.graph_filter import filter_dependency_graph
+
+    g = nx.DiGraph([("a.py", "b.py")])
+    out = filter_dependency_graph(g, filter_mode="all")
+    assert out["graph"].number_of_edges() == 1
