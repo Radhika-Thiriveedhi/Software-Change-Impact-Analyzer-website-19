@@ -52,3 +52,12 @@ def test_file_model_classes_student_portal(app_factory):
     with app.app_context():
         cls = FileModel.list_classes(1)
         assert len(cls) >= 1 and all("base_classes" in c for c in cls)
+
+
+def test_analysis_model_latest_and_risk(app_factory):
+    from models.analysis_model import AnalysisModel
+
+    app = app_factory("anm1", seed_sample="ecommerce_app")
+    with app.app_context():
+        assert AnalysisModel.get_latest_for_project(1) is not None
+        assert len(AnalysisModel.list_risk_by_project(1)) >= 5
