@@ -46,3 +46,14 @@ def test_missing_project_scan_graceful(app_factory):
     c = app_factory("scn404").test_client()
     r = c.post("/scan/9999/run", headers={"X-Requested-With": "XMLHttpRequest"})
     assert r.status_code == 400 and r.get_json()["status"] == "error"
+
+
+def test_file_analysis_specific_module(app_factory):
+    c = app_factory("fa1", seed_sample="ecommerce_app").test_client()
+    pid = c.get("/api/projects").get_json()["projects"][0]["id"]
+    r = c.get(f"/analysis/file?project_id={pid}&file=services.py")
+    assert r.status_code == 200 and b"create_order" in r.data
+
+
+def test_impact_empty_workspace_renders(app_factory):
+    assert app_factory("imp0").test_client().get("/impact").status_code == 200
