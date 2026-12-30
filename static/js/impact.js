@@ -1,4 +1,4 @@
-/* Blast-radius Cytoscape preview on Change Impact Analysis page */
+/* Blast-radius Cytoscape preview on Change Impact Analysis page (Zero innerHTML) */
 
 document.addEventListener('DOMContentLoaded', () => {
   const canvas = document.getElementById('impactCyCanvas');
@@ -18,7 +18,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const fitBtn = document.getElementById('impactFitBtn');
         if (fitBtn) fitBtn.addEventListener('click', () => cy.fit(undefined, 30));
       } else {
-        canvas.innerHTML = '<div class="d-flex h-100 align-items-center justify-content-center text-muted">Select one or more modified Python modules to visualize downstream propagation.</div>';
+        const msg = document.createElement('div');
+        msg.className = 'd-flex h-100 align-items-center justify-content-center text-muted';
+        msg.textContent = 'Select one or more modified Python modules to visualize downstream propagation.';
+        canvas.replaceChildren(msg);
       }
     } catch (err) {
       console.warn('Impact graph render skipped:', err);
