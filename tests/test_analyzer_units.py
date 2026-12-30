@@ -47,3 +47,12 @@ def test_propagation_hop_distance():
     prop = trace_change_propagation(g, ["db.py"])
     dists = {r["affected_file"]: r["distance"] for r in prop["propagation_records"]}
     assert dists["services.py"] == 1 and dists["routes.py"] == 2
+
+
+def test_propagation_multi_root():
+    import networkx as nx
+    from analyzer.change_propagation_analyzer import trace_change_propagation
+
+    g = nx.DiGraph([("api.py", "svc1.py"), ("api.py", "svc2.py")])
+    prop = trace_change_propagation(g, ["svc1.py", "svc2.py"])
+    assert len(prop["propagation_records"]) == 1 and prop["propagation_records"][0]["distance"] == 1
