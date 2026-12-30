@@ -32,3 +32,17 @@ def test_blast_tier_boundaries():
     assert classify_blast_tier(50.0) == "Elevated Fan-In Exposure"
     assert classify_blast_tier(25.0) == "Moderate Coupling"
     assert classify_blast_tier(10.0) == "Localized Safe"
+
+
+def test_api_portfolio_blast_seeded(app_factory):
+    c = app_factory("blp").test_client()
+    c.post("/load-sample/ecommerce_app", follow_redirects=True)
+    res = c.get("/api/analytics/blast-radius").get_json()
+    assert res["ok"] is True and res["blast_analytics"]["project_count"] == 1
+
+
+def test_api_single_project_blast_profile(app_factory):
+    c = app_factory("bls", seed_sample="student_portal").test_client()
+    pid = c.get("/api/projects").get_json()["projects"][0]["id"]
+    prof = c.get(f"/api/projects/{pid}/blast-radius").get_json()["profile"]
+    assert prof["project_id"] == pid and prof["cycle_count"] >= 1
