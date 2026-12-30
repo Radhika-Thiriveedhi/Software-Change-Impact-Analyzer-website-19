@@ -83,3 +83,10 @@ def test_find_affected_functions_filter():
     ana = AnalysisEngine().analyze_directory(sample)
     callers = find_affected_functions(ana["function_graph"], "database.py", target_function="execute_query")
     assert len(callers) >= 2
+
+
+def test_find_affected_functions_missing_safe():
+    import networkx as nx
+    from analyzer.function_dependency_analyzer import find_affected_functions
+
+    assert find_affected_functions(nx.DiGraph(), "missing.py") == []
