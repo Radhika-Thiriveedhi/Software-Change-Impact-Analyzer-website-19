@@ -28,3 +28,10 @@ def test_file_complexity_safe():
     assert res["max_function_complexity"] == 4 and res["by_path"]["eng.py"]["complexity_pressure"] > 0
     empty_res = analyze_complexity([])
     assert empty_res["per_file"] == [] and empty_res["avg_function_complexity"] == 1.0
+
+
+def test_aliased_from_imports():
+    from scanner.import_extractor import extract_imports
+
+    res = extract_imports("from pkg.sub import item as alias_item\nimport json as js\n")
+    assert len(res) == 2
