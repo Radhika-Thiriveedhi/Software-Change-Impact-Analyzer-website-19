@@ -42,3 +42,10 @@ def test_density_moderate_band():
     from analyzer.diagnostics import classify_dependency_density
 
     assert classify_dependency_density(4, 3) == "Moderately Coupled"
+
+
+def test_portfolio_health_empty_list():
+    from analyzer.diagnostics import summarize_portfolio_health
+
+    res = summarize_portfolio_health([])
+    assert res["total_projects"] == 0 and res["avg_max_risk"] == 0.0
