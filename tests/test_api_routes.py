@@ -16,3 +16,15 @@ def test_api_overview_and_404(app_factory):
     assert ov["ok"] is True and ov["file_count"] >= 5 and len(ov["top_coupling"]) >= 1
     assert client.get("/api/projects/9999/overview").status_code == 404
     assert client.get("/api/diagnostics").get_json()["ok"] is True
+
+
+def test_api_impact_unknown_file_safe(app_factory):
+    c = app_factory("api_uk", seed_sample="ecommerce_app").test_client()
+    pid = c.get("/api/projects").get_json()["projects"][0]["id"]
+    res = c.post(f"/api/impact/{pid}", json={"target_files": ["nonexistent.py"]})
+    assert res.status_code == 200 and res.get_json()["impact"]["summary"]["total_affected_count"] == 0
+
+
+def test_api_projects_empty_state(app_factory):
+    c = app_factory("api_emp").test_client()
+    assert c.get("/api/projects").get_json()["count"] == 0
