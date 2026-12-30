@@ -1,3 +1,4 @@
+{% from "_macros.html" import analysis_run_prefix_cells %}
 {% extends 'base.html' %}
 {% block title %}Analysis History{% endblock %}
 
@@ -74,11 +75,7 @@
       <tbody>
         {% for row in history %}
         <tr>
-          <td class="is-mono">#{{ row.id }}</td>
-          <td><a href="{{ url_for('project.project_details', project_id=row.project_id) }}" class="fw-semibold">{{ row.project_name }} ({{ row.version_label }})</a></td>
-          <td><span class="is-badge badge-neutral">{{ row.analysis_type }}</span></td>
-          <td>{{ row.total_files }}</td>
-          <td>{{ row.local_dependencies }}</td>
+          {{ analysis_run_prefix_cells(row) }}
           <td>{{ row.total_functions }}</td>
           <td>{{ row.circular_count }}</td>
           <td>{{ row.high_risk_count }}</td>

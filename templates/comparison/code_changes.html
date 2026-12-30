@@ -1,19 +1,16 @@
+{% from "_macros.html" import comparison_header_band %}
 {% extends 'base.html' %}
 {% block title %}Code &amp; AST Changes{% endblock %}
 
 {% block content %}
 {% set base = comparison.base_project %}
 {% set target = comparison.target_project %}
-<div class="is-page-header">
-  <div>
-    <h1 class="is-page-title">Code, Function &amp; Import Diffs</h1>
-    <p class="is-page-subtitle">{{ base.name }} ({{ base.version_label }} → {{ target.version_label }})</p>
-  </div>
-  <div class="d-flex gap-2">
-    <a href="{{ url_for('comparison.comparison_results', base_id=base.id, target_id=target.id) }}" class="btn btn-outline-stone">Summary</a>
-    <a href="{{ url_for('comparison.affected_files', base_id=base.id, target_id=target.id) }}" class="btn btn-primary">Affected Files</a>
-  </div>
-</div>
+{{ comparison_header_band(
+  'Code, Function & Import Diffs',
+  base.name ~ ' (' ~ base.version_label ~ ' -> ' ~ target.version_label ~ ')',
+  url_for('comparison.comparison_results', base_id=base.id, target_id=target.id), 'Summary', 'btn-outline-stone',
+  url_for('comparison.affected_files', base_id=base.id, target_id=target.id), 'Affected Files', 'btn-primary'
+) }}
 
 <div class="is-context-bar">
   <div class="btn-group btn-group-sm" role="group">
