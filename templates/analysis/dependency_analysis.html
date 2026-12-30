@@ -1,3 +1,4 @@
+{% from "_macros.html" import empty_project_banner, project_context_head %}
 {% extends 'base.html' %}
 {% block title %}Dependency Analysis{% endblock %}
 
@@ -16,15 +17,10 @@
 </div>
 
 {% if active_project and overview %}
-<div class="is-context-bar">
-  <div class="d-flex align-items-center gap-2">
-    <span class="small fw-semibold text-muted">Project:</span>
-    <select class="form-select form-select-sm" style="width:auto;" data-project-switcher>
-      {% for p in projects %}
-        <option value="{{ p.id }}" {% if p.id == active_project.id %}selected{% endif %}>{{ p.name }} ({{ p.version_label }})</option>
-      {% endfor %}
-    </select>
-  </div>
+
+  <!-- ctx: dependency_analysis -->
+  <div class="is-context-bar">
+    {{ project_context_head(projects, active_project) }}
   <div class="d-flex flex-wrap gap-2 align-items-center">
     <div class="btn-group btn-group-sm" role="group">
       <button type="button" class="btn btn-outline-stone active" data-dep-scope="all">All ({{ overview.dependencies | length }})</button>

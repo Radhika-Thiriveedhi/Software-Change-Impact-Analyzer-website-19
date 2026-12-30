@@ -1,3 +1,4 @@
+{% from "_macros.html" import empty_project_banner, project_context_head %}
 {% extends 'base.html' %}
 {% block title %}Function &amp; Call Analysis{% endblock %}
 
@@ -13,15 +14,10 @@
 </div>
 
 {% if active_project and overview %}
-<div class="is-context-bar">
-  <div class="d-flex align-items-center gap-2">
-    <span class="small fw-semibold text-muted">Project:</span>
-    <select class="form-select form-select-sm" style="width:auto;" data-project-switcher>
-      {% for p in projects %}
-        <option value="{{ p.id }}" {% if p.id == active_project.id %}selected{% endif %}>{{ p.name }} ({{ p.version_label }})</option>
-      {% endfor %}
-    </select>
-  </div>
+
+  <!-- ctx: function_analysis -->
+  <div class="is-context-bar">
+    {{ project_context_head(projects, active_project) }}
   <input type="search" class="form-control form-control-sm" style="max-width:250px;" placeholder="Search function or file..." data-table-filter="functionsTable" />
 </div>
 
@@ -58,6 +54,6 @@
   </div>
 </div>
 {% else %}
-<div class="is-empty"><p class="text-muted mb-0">No project available.</p></div>
+{{ empty_project_banner() }}
 {% endif %}
 {% endblock %}
