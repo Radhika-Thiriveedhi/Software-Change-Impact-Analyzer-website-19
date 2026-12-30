@@ -20,3 +20,9 @@ def test_analysis_templates_render_cleanly(app_factory):
     for p in ("/analysis", "/analysis/dependencies", "/analysis/functions", "/analysis/circular", "/risk", "/recommendations", "/graph", "/graph/file", "/graph/functions", "/impact"):
         r = c.get(p)
         assert r.status_code == 200 and len(r.data) > 500
+
+
+def test_static_js_files_no_eval():
+    js_dir = Path(__file__).resolve().parent.parent / "static" / "js"
+    for p in js_dir.glob("*.js"):
+        assert "eval(" not in p.read_text(encoding="utf-8")
