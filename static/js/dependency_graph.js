@@ -142,28 +142,61 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let cyInstance = null;
 
+  const makeMetricCell = (label, value, colClass = 'col-6') => {
+    const col = document.createElement('div');
+    col.className = colClass;
+    const box = document.createElement('div');
+    box.className = 'p-2 border rounded bg-light';
+    const strong = document.createElement('strong');
+    strong.textContent = `${label}: `;
+    box.append(strong, document.createTextNode(String(value)));
+    col.appendChild(box);
+    return col;
+  };
+
   const renderInspector = (nodeData) => {
     if (!inspectorEl || !nodeData) return;
     const inspectUrl = `/analysis/file?project_id=${encodeURIComponent(projectId)}&file=${encodeURIComponent(nodeData.full_path)}`;
     const impactUrl = `/impact?project_id=${encodeURIComponent(projectId)}&file=${encodeURIComponent(nodeData.full_path)}`;
-    inspectorEl.innerHTML = `
-      <div>
-        <span class="is-badge badge-neutral mb-2">${nodeData.role || 'module'}</span>
-        <h6 class="fw-bold mb-1 is-mono" style="word-break:break-all;">${nodeData.full_path}</h6>
-        <div class="small text-muted mb-3">Module: <code>${nodeData.module_name || '-'}</code></div>
-      </div>
-      <div class="row g-2 small">
-        <div class="col-6"><div class="p-2 border rounded bg-light"><strong>Fan-In:</strong> ${nodeData.fan_in}</div></div>
-        <div class="col-6"><div class="p-2 border rounded bg-light"><strong>Fan-Out:</strong> ${nodeData.fan_out}</div></div>
-        <div class="col-6"><div class="p-2 border rounded bg-light"><strong>Functions:</strong> ${nodeData.function_count}</div></div>
-        <div class="col-6"><div class="p-2 border rounded bg-light"><strong>Complexity:</strong> ${nodeData.complexity}</div></div>
-        <div class="col-12"><div class="p-2 border rounded bg-light"><strong>Risk:</strong> ${nodeData.risk_score} (${nodeData.risk_level})</div></div>
-      </div>
-      <div class="d-grid gap-2 mt-3">
-        <a href="${impactUrl}" class="btn btn-sm btn-primary">Simulate Impact From Here</a>
-        <a href="${inspectUrl}" class="btn btn-sm btn-outline-stone">Inspect File AST &amp; Source</a>
-      </div>
-    `;
+
+    const hdr = document.createElement('div');
+    const badge = document.createElement('span');
+    badge.className = 'is-badge badge-neutral mb-2';
+    badge.textContent = nodeData.role || 'module';
+    const title = document.createElement('h6');
+    title.className = 'fw-bold mb-1 is-mono';
+    title.style.wordBreak = 'break-all';
+    title.textContent = nodeData.full_path || '';
+    const sub = document.createElement('div');
+    sub.className = 'small text-muted mb-3';
+    const code = document.createElement('code');
+    code.textContent = nodeData.module_name || '-';
+    sub.append(document.createTextNode('Module: '), code);
+    hdr.append(badge, title, sub);
+
+    const grid = document.createElement('div');
+    grid.className = 'row g-2 small';
+    grid.append(
+      makeMetricCell('Fan-In', nodeData.fan_in),
+      makeMetricCell('Fan-Out', nodeData.fan_out),
+      makeMetricCell('Functions', nodeData.function_count),
+      makeMetricCell('Complexity', nodeData.complexity),
+      makeMetricCell('Risk', `${nodeData.risk_score} (${nodeData.risk_level})`, 'col-12'),
+    );
+
+    const actions = document.createElement('div');
+    actions.className = 'd-grid gap-2 mt-3';
+    const aImpact = document.createElement('a');
+    aImpact.href = impactUrl;
+    aImpact.className = 'btn btn-sm btn-primary';
+    aImpact.textContent = 'Simulate Impact From Here';
+    const aInspect = document.createElement('a');
+    aInspect.href = inspectUrl;
+    aInspect.className = 'btn btn-sm btn-outline-stone';
+    aInspect.textContent = 'Inspect File AST & Source';
+    actions.append(aImpact, aInspect);
+
+    inspectorEl.replaceChildren(hdr, grid, actions);
   };
 
   const runLayout = (name) => {
@@ -192,10 +225,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const edges = (payload.elements && payload.elements.edges) || [];
 
     if (!nodes.length) {
-      container.innerHTML = '<div class="d-flex h-100 align-items-center justify-content-center text-muted p-4">No modules match the active graph filter.</div>';
+      const msg = document.createElement('div');
+      msg.className = 'd-flex h-100 align-items-center justify-content-center text-muted p-4';
+      msg.textContent = 'No modules match the active graph filter.';
+      container.replaceChildren(msg);
       return;
     }
-    container.innerHTML = '';
+    container.replaceChildren();
 
     cyInstance = cytoscape({
       container,
