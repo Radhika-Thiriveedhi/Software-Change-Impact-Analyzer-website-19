@@ -22,3 +22,24 @@ def test_project_model_missing(app_factory):
     with app.app_context():
         assert ProjectModel.get_by_id(9999) is None
         assert AnalysisModel.list_history() == []
+
+
+def test_dependency_and_impact_models(app_factory):
+    from models.dependency_model import DependencyModel
+    from models.impact_model import ImpactModel
+    from services.impact_service import ImpactService
+
+    app = app_factory("depimp", seed_sample="ecommerce_app")
+    with app.app_context():
+        assert len(DependencyModel.list_by_project(1)) >= 4
+        ImpactService.simulate_impact(1, ["database.py"], persist=True)
+        assert len(ImpactModel.list_by_project(1)) >= 3
+
+
+def test_file_model_single_file_funcs(app_factory):
+    from models.file_model import FileModel
+
+    app = app_factory("fm1", seed_sample="ecommerce_app")
+    with app.app_context():
+        f = FileModel.get_by_path(1, "database.py")
+        assert f is not None and len(FileModel.list_functions(1, file_id=f["id"])) >= 1
