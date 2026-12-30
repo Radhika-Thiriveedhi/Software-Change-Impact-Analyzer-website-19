@@ -73,3 +73,8 @@ def test_mixed_abc_portfolio_rollup():
 
 def test_zero_limit_shortlist():
     assert shortlist_priority_modules([{"file_path": "a.py", "risk_score": 80.0}], limit=0) == []
+
+
+def test_empty_summary_zeros():
+    rep = summarize_portfolio_regression_priority([])
+    assert rep["total_projects"] == 0 and rep["total_p0_modules"] == 0
