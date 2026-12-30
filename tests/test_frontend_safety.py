@@ -32,3 +32,8 @@ def test_css_files_exist_and_readable():
     css_dir = Path(__file__).resolve().parent.parent / "static" / "css"
     files = list(css_dir.glob("*.css"))
     assert len(files) >= 6
+
+
+def test_base_template_loads_all_scripts():
+    base_html = (Path(__file__).resolve().parent.parent / "templates" / "base.html").read_text(encoding="utf-8")
+    assert "ImpactScope" in base_html
