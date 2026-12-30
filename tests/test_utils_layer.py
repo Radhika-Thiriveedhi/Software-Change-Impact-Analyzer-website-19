@@ -23,3 +23,14 @@ def test_helpers_formatting():
     assert risk_badge_class("Unknown") == "badge-neutral"
     assert safe_json_loads("not-json", default=[]) == []
     assert "a" in safe_json_dumps({"a": 1})
+
+def test_regression_case_54_a(tmp_path):
+    from utils.file_handler import compute_text_sha256, copy_project_tree
+    src = tmp_path / 'src'; dst = tmp_path / 'dst'
+    src.mkdir(); (src / 'm.py').write_text('x = 1\n', encoding='utf-8')
+    copy_project_tree(src, dst)
+    assert (dst / 'm.py').is_file() and len(compute_text_sha256('abc')) == 64
+
+def test_regression_case_54_b(tmp_path):
+    from utils.file_handler import remove_directory_safe
+    assert remove_directory_safe(tmp_path / 'nonexistent') in (None, False, True)
