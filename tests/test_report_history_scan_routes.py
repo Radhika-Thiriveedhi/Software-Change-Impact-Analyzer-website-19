@@ -23,3 +23,7 @@ def test_regression_case_51_a(app_factory):
     c = app_factory('hisf', seed_sample='ecommerce_app').test_client()
     pid = c.get('/api/projects').get_json()['projects'][0]['id']
     assert c.get(f'/history?project_id={pid}').status_code == 200
+
+def test_regression_case_51_b(app_factory):
+    c = app_factory('his404').test_client()
+    assert c.get('/history?project_id=9999').status_code == 200
