@@ -36,3 +36,9 @@ def test_coupling_auditor_empty_safe():
     from analyzer.coupling_auditor import rank_high_coupling_modules
 
     assert rank_high_coupling_modules([], limit=5) == []
+
+
+def test_density_moderate_band():
+    from analyzer.diagnostics import classify_dependency_density
+
+    assert classify_dependency_density(4, 3) == "Moderately Coupled"
