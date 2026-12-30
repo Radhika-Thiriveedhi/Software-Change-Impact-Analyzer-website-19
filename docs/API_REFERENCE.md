@@ -9,3 +9,5 @@
 
 - `GET /api/graph/<id>` & `GET /api/graph/<id>/functions` — Cytoscape graph elements.
 - `POST /api/impact/<id>` — Simulate direct/indirect downstream module blast radius.
+
+- `GET /api/analytics/blast-radius` & `GET /api/analytics/regression-priority` — Multi-project analytics rollups.
