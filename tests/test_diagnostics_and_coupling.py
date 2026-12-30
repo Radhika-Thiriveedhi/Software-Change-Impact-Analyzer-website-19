@@ -20,3 +20,13 @@ def test_portfolio_health_and_density():
     assert classify_dependency_density(10, 5) == "Modular"
     res = summarize_portfolio_health([{"name": "App1", "file_count": 6, "local_dep_count": 9, "latest_max_risk": 65.0}])
     assert res["total_projects"] == 1 and res["elevated_count"] == 1 and res["avg_max_risk"] == 65.0
+
+
+def test_coupling_auditor_tie_order():
+    from analyzer.coupling_auditor import rank_high_coupling_modules
+
+    ranked = rank_high_coupling_modules([
+        {"file_path": "z.py", "fan_in": 2, "fan_out": 2, "risk_score": 50.0, "risk_level": "Medium"},
+        {"file_path": "a.py", "fan_in": 2, "fan_out": 2, "risk_score": 50.0, "risk_level": "Medium"},
+    ], limit=2)
+    assert ranked[0]["file_path"] == "a.py"
