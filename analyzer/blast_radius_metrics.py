@@ -61,3 +61,17 @@ def summarize_project_blast_profile(
         "cycle_count": int(cycle_count),
         "top_targets": rank_critical_targets(risk_rows, limit=3),
     }
+
+
+def summarize_portfolio_blast_radius(profiles: list[dict[str, Any]]) -> dict[str, Any]:
+    """Aggregate average pressure, max pressure, and quarantined project count."""
+    if not profiles:
+        return {"project_count": 0, "avg_pressure": 0.0, "max_pressure": 0.0, "elevated_count": 0}
+    scores = [float(p.get("pressure_score") or 0.0) for p in profiles]
+    elevated = sum(1 for s in scores if s >= 45.0)
+    return {
+        "project_count": len(profiles),
+        "avg_pressure": round(sum(scores) / len(scores), 2),
+        "max_pressure": round(max(scores), 2),
+        "elevated_count": elevated,
+    }
