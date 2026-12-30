@@ -69,3 +69,7 @@ def test_mixed_abc_portfolio_rollup():
     c = audit_project_regression_priority({"id": 3, "name": "C"}, [], cycle_count=2)
     rep = summarize_portfolio_regression_priority([a, b, c])
     assert rep["grade_counts"] == {"A": 1, "B": 1, "C": 1} and "Grades A:1 B:1 C:1" in format_regression_headline(rep)
+
+
+def test_zero_limit_shortlist():
+    assert shortlist_priority_modules([{"file_path": "a.py", "risk_score": 80.0}], limit=0) == []
