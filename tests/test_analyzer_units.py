@@ -72,3 +72,14 @@ def test_analyze_risk_score_bounds():
     g = nx.DiGraph([("a.py", "b.py")])
     res = analyze_risk(g, {"a.py": {"complexity_pressure": 90.0}, "b.py": {"complexity_pressure": 10.0}}, cycle_nodes={"a.py"})
     assert all(0.0 <= r["risk_score"] <= 100.0 for r in res["risk_results"])
+
+
+def test_find_affected_functions_filter():
+    from pathlib import Path
+    from analyzer.analysis_engine import AnalysisEngine
+    from analyzer.function_dependency_analyzer import find_affected_functions
+
+    sample = Path(__file__).resolve().parent.parent / "sample_projects" / "ecommerce_app"
+    ana = AnalysisEngine().analyze_directory(sample)
+    callers = find_affected_functions(ana["function_graph"], "database.py", target_function="execute_query")
+    assert len(callers) >= 2
