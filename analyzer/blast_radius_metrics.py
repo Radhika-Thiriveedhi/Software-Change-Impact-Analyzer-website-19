@@ -43,3 +43,21 @@ def rank_critical_targets(risk_rows: list[dict[str, Any]], limit: int = 5) -> li
         }
         for r in ordered[: max(0, limit)]
     ]
+
+
+def summarize_project_blast_profile(
+    project: dict[str, Any],
+    risk_rows: list[dict[str, Any]],
+    cycle_count: int = 0,
+) -> dict[str, Any]:
+    """Summarize blast pressure, tier, and top hub targets for one project."""
+    pressure = compute_blast_pressure_score(risk_rows, cycle_count=cycle_count)
+    return {
+        "project_id": project.get("id"),
+        "project_name": project.get("name", ""),
+        "version_label": project.get("version_label", "v1.0"),
+        "pressure_score": pressure,
+        "blast_tier": classify_blast_tier(pressure),
+        "cycle_count": int(cycle_count),
+        "top_targets": rank_critical_targets(risk_rows, limit=3),
+    }
