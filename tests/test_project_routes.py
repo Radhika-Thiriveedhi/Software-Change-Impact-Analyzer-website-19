@@ -1,0 +1,20 @@
+"""Integration tests for project listing, creation, inspection, and deletion."""
+
+from pathlib import Path
+
+
+def test_project_list_and_sample_creation(app_factory):
+    c = app_factory("prj1").test_client()
+    assert c.get("/projects").status_code == 200
+    assert c.get("/projects/create").status_code == 200
+    resp = c.post("/projects/create", data={"mode": "sample", "sample_key": "ecommerce_app", "version_label": "v1.0"}, follow_redirects=True)
+    assert resp.status_code == 200 and b"Ecommerce Backend" in resp.data
+
+
+def test_project_details_files_and_delete(app_factory):
+    c = app_factory("prj2", seed_sample="ecommerce_app").test_client()
+    pid = c.get("/api/projects").get_json()["projects"][0]["id"]
+    assert c.get(f"/projects/{pid}").status_code == 200
+    assert c.get(f"/projects/{pid}/files").status_code == 200
+    assert c.get("/projects/9999", follow_redirects=True).status_code == 200
+    assert c.post(f"/projects/{pid}/delete", follow_redirects=True).status_code == 200
