@@ -56,3 +56,8 @@ def test_grade_a_clean():
 def test_regression_api_headers(app_factory):
     r = app_factory("rphdr", seed_sample="ecommerce_app").test_client().get("/api/analytics/regression-priority")
     assert r.headers.get("Cross-Origin-Opener-Policy") == "same-origin" and r.headers.get("X-Content-Type-Options") == "nosniff"
+
+
+def test_empty_regression_api(app_factory):
+    data = app_factory("rpemp").test_client().get("/api/analytics/regression-priority").get_json()
+    assert data["regression_summary"]["total_projects"] == 0 and "No analyzed" in data["regression_summary"]["headline"]
