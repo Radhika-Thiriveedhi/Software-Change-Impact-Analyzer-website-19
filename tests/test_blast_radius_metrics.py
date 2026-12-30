@@ -25,3 +25,10 @@ def test_pressure_score_clamping():
     assert compute_blast_pressure_score([], cycle_count=0) == 0.0
     high = compute_blast_pressure_score([{"risk_level": "Critical", "risk_score": 95.0, "fan_in": 5}], cycle_count=4)
     assert 45.0 <= high <= 100.0
+
+
+def test_blast_tier_boundaries():
+    assert classify_blast_tier(75.0) == "Isolated Quarantine Required"
+    assert classify_blast_tier(50.0) == "Elevated Fan-In Exposure"
+    assert classify_blast_tier(25.0) == "Moderate Coupling"
+    assert classify_blast_tier(10.0) == "Localized Safe"
