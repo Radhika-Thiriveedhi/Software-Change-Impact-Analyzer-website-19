@@ -60,3 +60,20 @@ def test_scan_empty_dir_safe(tmp_path):
     from scanner.directory_scanner import scan_directories
 
     assert scan_directories(tmp_path) == []
+
+
+def test_async_method_extraction():
+    import ast
+    from scanner.method_extractor import extract_all_methods_from_tree
+
+    src = "class Worker:\n    async def run(self, job):\n        return await self.dispatch(job)\n"
+    m = extract_all_methods_from_tree(ast.parse(src))
+    assert len(m) == 1 and m[0]["qualified_name"] == "Worker.run"
+
+
+def test_function_extractor_nested_call_names():
+    import ast
+    from scanner.function_extractor import extract_functions_from_tree
+
+    fns = extract_functions_from_tree(ast.parse("def top():\n    return helper(1)\n"))
+    assert "helper" in fns[0]["calls"]
