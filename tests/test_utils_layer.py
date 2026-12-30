@@ -13,3 +13,13 @@ def test_validators_edge_cases():
     assert validate_graph_filter("invalid") == "all"
     assert validate_comparison_pair(1, 1)[0] is False
     assert validate_comparison_pair(1, 2)[0] is True
+
+
+def test_helpers_formatting():
+    assert slugify("My Impact App!") == "my-impact-app"
+    assert format_bytes(512) == "512 B"
+    assert "KB" in format_bytes(2048)
+    assert risk_badge_class("Critical") == "badge-critical"
+    assert risk_badge_class("Unknown") == "badge-neutral"
+    assert safe_json_loads("not-json", default=[]) == []
+    assert "a" in safe_json_dumps({"a": 1})
