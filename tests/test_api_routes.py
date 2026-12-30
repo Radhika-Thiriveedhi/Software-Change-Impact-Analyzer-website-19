@@ -50,3 +50,10 @@ def test_api_graph_payload_metadata(app_factory):
     pid = c.get("/api/projects").get_json()["projects"][0]["id"]
     payload = c.get(f"/api/graph/{pid}?filter=all").get_json()
     assert len(payload["elements"]["edges"]) >= 4
+
+
+def test_api_function_graph_payload(app_factory):
+    c = app_factory("apifg", seed_sample="ecommerce_app").test_client()
+    pid = c.get("/api/projects").get_json()["projects"][0]["id"]
+    fn_payload = c.get(f"/api/graph/{pid}/functions").get_json()
+    assert "elements" in fn_payload and "edges_table" in fn_payload
