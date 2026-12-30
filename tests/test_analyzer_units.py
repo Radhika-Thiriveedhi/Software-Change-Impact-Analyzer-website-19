@@ -56,3 +56,10 @@ def test_propagation_multi_root():
     g = nx.DiGraph([("api.py", "svc1.py"), ("api.py", "svc2.py")])
     prop = trace_change_propagation(g, ["svc1.py", "svc2.py"])
     assert len(prop["propagation_records"]) == 1 and prop["propagation_records"][0]["distance"] == 1
+
+
+def test_classify_risk_tiers():
+    from analyzer.risk_analyzer import classify_risk_level
+
+    assert classify_risk_level(85.0) == "Critical"
+    assert classify_risk_level(5.0) == "Low"
