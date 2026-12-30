@@ -34,3 +34,10 @@ def test_regression_case_54_a(tmp_path):
 def test_regression_case_54_b(tmp_path):
     from utils.file_handler import remove_directory_safe
     assert remove_directory_safe(tmp_path / 'nonexistent') in (None, False, True)
+
+
+def test_utc_timestamp_format():
+    from utils.helpers import utc_now_str
+
+    ts = utc_now_str()
+    assert len(ts) == 19 and ts[4] == "-" and ts[10] == " "
