@@ -25,3 +25,13 @@ def test_added_deleted_file_detectors():
     new_list = [{"relative_path": "a.py", "sha256_hash": "1"}, {"relative_path": "c.py", "sha256_hash": "3"}]
     assert [r["relative_path"] for r in detect_added_files(old_list, new_list)] == ["c.py"]
     assert [r["relative_path"] for r in detect_deleted_files(old_list, new_list)] == ["b.py"]
+
+
+def test_modified_and_code_diff():
+    from comparison.code_diff_analyzer import analyze_code_diff
+    from comparison.modified_file_detector import detect_modified_files
+
+    mods = detect_modified_files([{"relative_path": "a.py", "sha256_hash": "1"}], [{"relative_path": "a.py", "sha256_hash": "2"}])
+    assert len(mods) == 1 and mods[0][0]["relative_path"] == "a.py"
+    diff = analyze_code_diff("x = 1\n", "x = 2\n", file_path="a.py")
+    assert diff["added_lines"] >= 1 and diff["deleted_lines"] >= 1
