@@ -7,6 +7,7 @@ from flask import Flask, abort, render_template, request
 from config import Config
 from database.db import init_app as init_db_app
 from models.project_model import ProjectModel
+from routes.api_routes import api_bp
 from routes.comparison_routes import comparison_bp
 from routes.dashboard_routes import dashboard_bp
 from routes.dependency_routes import dependency_bp
@@ -73,6 +74,7 @@ def create_app(config_object: Optional[type] = None) -> Flask:
     app.register_blueprint(risk_bp)
     app.register_blueprint(history_bp)
     app.register_blueprint(report_bp)
+    app.register_blueprint(api_bp)
 
     @app.errorhandler(404)
     def not_found(error):
