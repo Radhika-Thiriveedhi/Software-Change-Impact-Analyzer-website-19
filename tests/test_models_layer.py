@@ -15,3 +15,10 @@ def test_models_roundtrip(app_factory):
         assert len(FileModel.list_functions(pid)) >= 5
         assert len(AnalysisModel.list_history(pid, limit=10)) == 1
         assert ReportModel.list_all(pid) == []
+
+
+def test_project_model_missing(app_factory):
+    app = app_factory("mod2")
+    with app.app_context():
+        assert ProjectModel.get_by_id(9999) is None
+        assert AnalysisModel.list_history() == []
