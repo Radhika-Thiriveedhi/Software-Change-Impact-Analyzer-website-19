@@ -1,0 +1,9 @@
+"""Static frontend security checks for JavaScript assets and Jinja macros."""
+
+from pathlib import Path
+
+
+def test_no_innerhtml_in_js_assets():
+    js_dir = Path(__file__).resolve().parent.parent / "static" / "js"
+    offenders = [p.name for p in js_dir.glob("*.js") if ".innerHTML" in p.read_text(encoding="utf-8")]
+    assert offenders == []
