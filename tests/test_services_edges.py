@@ -28,3 +28,11 @@ def test_student_portal_cycles_detected(app_factory):
     with app.app_context():
         cyc = DependencyService.get_circular_dependencies(1)
         assert cyc["cycle_count"] >= 1
+
+
+def test_ecommerce_zero_cycles(app_factory):
+    from services.dependency_service import DependencyService
+
+    app = app_factory("ncyc", seed_sample="ecommerce_app")
+    with app.app_context():
+        assert DependencyService.get_circular_dependencies(1)["cycle_count"] == 0
