@@ -1,3 +1,4 @@
+{% from "_macros.html" import analysis_run_prefix_cells %}
 {% extends 'base.html' %}
 {% block title %}Dashboard{% endblock %}
 
@@ -103,11 +104,7 @@
       <tbody>
         {% for row in summary.recent_analyses %}
         <tr>
-          <td class="is-mono">#{{ row.id }}</td>
-          <td><a href="{{ url_for('project.project_details', project_id=row.project_id) }}" class="fw-semibold">{{ row.project_name }} ({{ row.version_label }})</a></td>
-          <td><span class="is-badge badge-neutral">{{ row.analysis_type }}</span></td>
-          <td>{{ row.total_files }}</td>
-          <td>{{ row.local_dependencies }}</td>
+          {{ analysis_run_prefix_cells(row) }}
           <td>
             {% if row.circular_count > 0 %}
               <span class="is-badge badge-critical">{{ row.circular_count }} cycle(s)</span>

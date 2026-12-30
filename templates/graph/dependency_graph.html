@@ -1,3 +1,4 @@
+{% from "_macros.html" import empty_project_banner, project_switcher %}
 {% extends 'base.html' %}
 {% block title %}Dependency Graph{% endblock %}
 
@@ -17,13 +18,10 @@
 </div>
 
 {% if active_project %}
+<!-- tb: dependency_graph -->
 <div class="is-graph-toolbar">
   <div class="d-flex flex-wrap align-items-center gap-2">
-    <select class="form-select form-select-sm" style="width:auto;" data-project-switcher>
-      {% for p in projects %}
-        <option value="{{ p.id }}" {% if p.id == active_project.id %}selected{% endif %}>{{ p.name }} ({{ p.version_label }})</option>
-      {% endfor %}
-    </select>
+    {{ project_switcher(projects, active_project) }}
     <select id="graphFilterSelect" class="form-select form-select-sm" style="width:auto;">
       <option value="all">All Local Modules</option>
       <option value="direct">Direct Dependents Only (requires focus)</option>
@@ -77,9 +75,7 @@
     </div>
   </aside>
 </div>
-{% else %}
-<div class="is-empty"><p class="text-muted mb-0">Scan a project first to explore its dependency graph.</p></div>
-{% endif %}
+{% else %}{{ empty_project_banner("Scan a project first to explore its dependency graph.") }}{% endif %}
 {% endblock %}
 
 {% block scripts %}

@@ -1,3 +1,4 @@
+{% from "_macros.html" import project_file_selector_form %}
 {% extends 'base.html' %}
 {% block title %}File Inspector{% endblock %}
 
@@ -16,21 +17,7 @@
 </div>
 
 {% if active_project and files %}
-<div class="is-context-bar">
-  <form method="get" action="{{ url_for('dependency.file_analysis') }}" class="d-flex flex-wrap align-items-center gap-2 w-100">
-    <select name="project_id" class="form-select form-select-sm" style="width:auto;" onchange="this.form.submit()">
-      {% for p in projects %}
-        <option value="{{ p.id }}" {% if p.id == active_project.id %}selected{% endif %}>{{ p.name }} ({{ p.version_label }})</option>
-      {% endfor %}
-    </select>
-    <select name="file" class="form-select form-select-sm is-mono" style="max-width:360px;" onchange="this.form.submit()">
-      {% for f in files %}
-        <option value="{{ f.relative_path }}" {% if f.relative_path == selected_file %}selected{% endif %}>{{ f.relative_path }}</option>
-      {% endfor %}
-    </select>
-    <button type="submit" class="btn btn-sm btn-outline-stone">Inspect</button>
-  </form>
-</div>
+{{ project_file_selector_form(url_for('dependency.file_analysis'), projects, active_project, files, selected_file, 'Inspect', 'btn-outline-stone', 360) }}
 
 {% if inspection %}
 <div class="row g-3 mb-4">

@@ -1,19 +1,16 @@
+{% from "_macros.html" import comparison_header_band %}
 {% extends 'base.html' %}
 {% block title %}Comparison Results{% endblock %}
 
 {% block content %}
 {% set base = comparison.base_project %}
 {% set target = comparison.target_project %}
-<div class="is-page-header">
-  <div>
-    <h1 class="is-page-title">Comparison: {{ base.name }} ({{ base.version_label }} → {{ target.version_label }})</h1>
-    <p class="is-page-subtitle">Structural diff summary, AST function changes, and downstream dependency impact.</p>
-  </div>
-  <div class="d-flex gap-2">
-    <a href="{{ url_for('comparison.code_changes', base_id=base.id, target_id=target.id) }}" class="btn btn-outline-stone">View Code &amp; AST Diffs</a>
-    <a href="{{ url_for('comparison.affected_files', base_id=base.id, target_id=target.id) }}" class="btn btn-primary">Downstream Affected Files ({{ comparison.stats.affected_count }})</a>
-  </div>
-</div>
+{{ comparison_header_band(
+  'Comparison: ' ~ base.name ~ ' (' ~ base.version_label ~ ' -> ' ~ target.version_label ~ ')',
+  'Structural diff summary, AST function changes, and downstream dependency impact.',
+  url_for('comparison.code_changes', base_id=base.id, target_id=target.id), 'View Code & AST Diffs', 'btn-outline-stone',
+  url_for('comparison.affected_files', base_id=base.id, target_id=target.id), 'Downstream Affected Files (' ~ comparison.stats.affected_count ~ ')', 'btn-primary'
+) }}
 
 <div class="is-kpi-grid">
   <div class="is-kpi-card accent-sage">

@@ -1,19 +1,16 @@
+{% from "_macros.html" import comparison_header_band, prop_chain_cells %}
 {% extends 'base.html' %}
 {% block title %}Downstream Affected Files{% endblock %}
 
 {% block content %}
 {% set base = comparison.base_project %}
 {% set target = comparison.target_project %}
-<div class="is-page-header">
-  <div>
-    <h1 class="is-page-title">Affected Downstream Modules</h1>
-    <p class="is-page-subtitle">Modules indirectly or directly dependent on changes between {{ base.version_label }} and {{ target.version_label }}.</p>
-  </div>
-  <div class="d-flex gap-2">
-    <a href="{{ url_for('comparison.code_changes', base_id=base.id, target_id=target.id) }}" class="btn btn-outline-stone">Code Diffs</a>
-    <a href="{{ url_for('comparison.comparison_results', base_id=base.id, target_id=target.id) }}" class="btn btn-outline-stone">Overview</a>
-  </div>
-</div>
+{{ comparison_header_band(
+  'Affected Downstream Modules',
+  'Modules indirectly or directly dependent on changes between ' ~ base.version_label ~ ' and ' ~ target.version_label ~ '.',
+  url_for('comparison.code_changes', base_id=base.id, target_id=target.id), 'Code Diffs', 'btn-outline-stone',
+  url_for('comparison.comparison_results', base_id=base.id, target_id=target.id), 'Overview', 'btn-outline-stone'
+) }}
 
 <div class="is-card">
   <div class="is-card-header"><span class="fw-bold">Affected Files Across Dependency Graph ({{ comparison.affected_records | length }})</span></div>
@@ -34,15 +31,7 @@
           <td class="is-mono fw-semibold">{{ rec.affected_file_path }}</td>
           <td><span class="is-badge {% if rec.impact_level == 'direct' %}badge-critical{% else %}badge-medium{% endif %}">{{ rec.impact_level | upper }} ({{ rec.distance }}h)</span></td>
           <td class="is-mono small">{{ rec.source_root }}</td>
-          <td>
-            <div class="is-prop-chain">
-              {% for step in rec.propagation_path %}
-                <span class="is-prop-chip {% if loop.first %}is-root{% endif %}">{{ step }}</span>
-                {% if not loop.last %}<span class="text-muted">→</span>{% endif %}
-              {% endfor %}
-            </div>
-          </td>
-          <td class="small text-secondary">{{ rec.reason }}</td>
+          {{ prop_chain_cells(rec) }}
         </tr>
         {% else %}
         <tr><td colspan="5" class="text-center text-muted py-4">No downstream modules depend on the changed files.</td></tr>

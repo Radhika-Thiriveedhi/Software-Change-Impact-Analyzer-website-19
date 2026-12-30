@@ -1,0 +1,89 @@
+{% macro project_switcher(projects, active_project) %}
+<select class="form-select form-select-sm" style="width:auto;" data-project-switcher>
+  {% for p in projects %}
+    <option value="{{ p.id }}" {% if p.id == active_project.id %}selected{% endif %}>{{ p.name }} ({{ p.version_label }})</option>
+  {% endfor %}
+</select>
+{% endmacro %}
+
+{% macro project_context_head(projects, active_project, label='Project:') %}
+<div class="d-flex align-items-center gap-2">
+  <span class="small fw-semibold text-muted">{{ label }}</span>
+  {{ project_switcher(projects, active_project) }}
+</div>
+{% endmacro %}
+
+{% macro analysis_context_bar(projects, active_project, label='Project:') %}
+{% if active_project and overview %}
+<div class="is-context-bar">
+  {{ project_context_head(projects, active_project, label) }}
+  {{ caller() }}
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro graph_toolbar_box(projects, active_project) %}
+<div class="is-graph-toolbar">
+  <div class="d-flex flex-wrap align-items-center gap-2">
+    {{ project_switcher(projects, active_project) }}
+    {{ caller() }}
+  </div>
+</div>
+{% endmacro %}
+
+{% macro comparison_header_band(title, subtitle, link1_url, link1_label, link1_cls, link2_url, link2_label, link2_cls) %}
+<div class="is-page-header">
+  <div>
+    <h1 class="is-page-title">{{ title }}</h1>
+    <p class="is-page-subtitle">{{ subtitle }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ link1_url }}" class="btn {{ link1_cls }}">{{ link1_label }}</a>
+    <a href="{{ link2_url }}" class="btn {{ link2_cls }}">{{ link2_label }}</a>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro project_file_selector_form(action_url, projects, active_project, files, selected_file, button_label='Inspect', button_cls='btn-outline-stone', width_px=340) %}
+<div class="is-context-bar">
+  <form method="get" action="{{ action_url }}" class="d-flex flex-wrap align-items-center gap-2">
+    <select name="project_id" class="form-select form-select-sm" style="width:auto;" onchange="this.form.submit()">
+      {% for p in projects %}
+        <option value="{{ p.id }}" {% if p.id == active_project.id %}selected{% endif %}>{{ p.name }} ({{ p.version_label }})</option>
+      {% endfor %}
+    </select>
+    <select name="file" class="form-select form-select-sm is-mono" style="max-width:{{ width_px }}px;" onchange="this.form.submit()">
+      {% for f in files %}
+        <option value="{{ f.relative_path }}" {% if f.relative_path == selected_file %}selected{% endif %}>{{ f.relative_path }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-sm {{ button_cls }}">{{ button_label }}</button>
+  </form>
+</div>
+{% endmacro %}
+
+{% macro prop_chain(steps) %}
+<div class="is-prop-chain">
+  {% for step in steps %}
+    <span class="is-prop-chip {% if loop.first %}is-root{% endif %}">{{ step }}</span>
+    {% if not loop.last %}<span class="text-muted">-&gt;</span>{% endif %}
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro prop_chain_cells(rec) %}
+<td>{{ prop_chain(rec.propagation_path) }}</td>
+<td class="small text-secondary">{{ rec.reason }}</td>
+{% endmacro %}
+
+{% macro analysis_run_prefix_cells(row) %}
+<td class="is-mono">#{{ row.id }}</td>
+<td><a href="{{ url_for('project.project_details', project_id=row.project_id) }}" class="fw-semibold">{{ row.project_name }} ({{ row.version_label }})</a></td>
+<td><span class="is-badge badge-neutral">{{ row.analysis_type }}</span></td>
+<td>{{ row.total_files }}</td>
+<td>{{ row.local_dependencies }}</td>
+{% endmacro %}
+
+{% macro empty_project_banner(msg='No project available.') %}
+<div class="is-empty"><p class="text-muted mb-0">{{ msg }}</p></div>
+{% endmacro %}
