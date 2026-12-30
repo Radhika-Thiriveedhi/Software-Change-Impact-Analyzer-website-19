@@ -1,0 +1,6 @@
+# ImpactScope REST API Reference
+
+- `GET /api/health` — Portfolio health metrics and runtime security posture.
+- `GET /api/projects` — Registered Python projects ordered newest first.
+- `GET /api/projects/<id>/overview` — Complete file/function/dependency counts and top coupled modules.
+- `GET /api/diagnostics` — Portfolio diagnostic counts and elevated risk summary.
