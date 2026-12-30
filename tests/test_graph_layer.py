@@ -31,3 +31,12 @@ def test_circular_cycle_ordering():
     g = nx.DiGraph([("a.py", "b.py"), ("b.py", "a.py")])
     cyc = detect_circular_dependencies(g)
     assert cyc["has_cycles"] is True and cyc["cycle_count"] == 1
+
+
+def test_acyclic_graph_clean():
+    import networkx as nx
+    from analyzer.circular_dependency_detector import detect_circular_dependencies
+
+    g = nx.DiGraph([("a.py", "b.py"), ("b.py", "c.py")])
+    cyc = detect_circular_dependencies(g)
+    assert cyc["has_cycles"] is False and cyc["cycle_count"] == 0
