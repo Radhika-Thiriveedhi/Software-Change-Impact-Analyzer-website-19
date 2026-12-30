@@ -23,3 +23,8 @@ def test_comparison_missing_query_args_redirects(app_factory):
     c = app_factory("cmpm").test_client()
     for path in ("/compare/results", "/compare/changes", "/compare/affected"):
         assert c.get(path, follow_redirects=True).status_code == 200
+
+
+def test_comparison_unknown_id_redirects(app_factory):
+    c = app_factory("cmp99").test_client()
+    assert c.get("/compare/results?base_id=88&target_id=99", follow_redirects=True).status_code == 200
