@@ -46,3 +46,8 @@ def test_api_single_project_blast_profile(app_factory):
     pid = c.get("/api/projects").get_json()["projects"][0]["id"]
     prof = c.get(f"/api/projects/{pid}/blast-radius").get_json()["profile"]
     assert prof["project_id"] == pid and prof["cycle_count"] >= 1
+
+
+def test_empty_portfolio_blast_summary():
+    out = summarize_portfolio_blast_radius([])
+    assert out["project_count"] == 0 and out["max_pressure"] == 0.0
