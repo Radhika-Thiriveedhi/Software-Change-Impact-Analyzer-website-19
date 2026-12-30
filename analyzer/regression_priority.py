@@ -79,3 +79,12 @@ def summarize_portfolio_regression_priority(audits: list[dict[str, Any]]) -> dic
         grades[g] = grades.get(g, 0) + 1
         total_p0 += int(a.get("p0_module_count") or 0)
     return {"total_projects": len(audits), "grade_counts": grades, "total_p0_modules": total_p0}
+
+
+def format_regression_headline(summary: dict[str, Any]) -> str:
+    """Format concise portfolio regression priority headline."""
+    total = int(summary.get("total_projects") or 0)
+    if total == 0:
+        return "No analyzed projects available for regression prioritization."
+    g = summary.get("grade_counts", {})
+    return f"{total} project(s) · Grades A:{g.get('A', 0)} B:{g.get('B', 0)} C:{g.get('C', 0)} · {summary.get('total_p0_modules', 0)} P0 target(s)"
