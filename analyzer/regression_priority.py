@@ -63,3 +63,8 @@ def audit_project_regression_priority(
         "cycle_count": int(cycle_count),
         "shortlist": ranked,
     }
+
+
+def format_project_audit_note(audit: dict[str, Any]) -> str:
+    """Return human-readable summary of project regression verification grade."""
+    return f"{audit.get('project_name', 'Project')}: Grade {audit.get('grade', 'A')} ({audit.get('p0_module_count', 0)} P0 target(s))"
