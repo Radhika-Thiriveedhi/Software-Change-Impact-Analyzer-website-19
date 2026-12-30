@@ -76,3 +76,10 @@ def test_missing_report_download_redirects(app_factory):
     c = app_factory("rep404").test_client()
     assert c.get("/reports/9999/download", follow_redirects=True).status_code == 200
     assert c.get("/reports/9999/preview", follow_redirects=True).status_code == 200
+
+
+def test_sanitize_csv_whitespace_prefixes():
+    assert sanitize_csv_cell("\tSUM(A1)").startswith("'")
+    assert sanitize_csv_cell("\rHYPERLINK()").startswith("'")
+    assert sanitize_csv_cell("-42").startswith("'")
+    assert sanitize_csv_cell("@cmd").startswith("'")
