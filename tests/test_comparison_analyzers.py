@@ -10,3 +10,8 @@ def test_function_diff_detects_sig_and_added():
     res = analyze_function_diff(old, new)
     assert "audit" in res["added"]
     assert len(res["body_modified"]) == 1 or len(res["signature_changed"]) == 1
+
+
+def test_import_diff_detection():
+    res = analyze_import_diff("import os\nimport json\n", "import os\nimport pathlib\n")
+    assert len(res["added"]) >= 1 and len(res["removed"]) >= 1
