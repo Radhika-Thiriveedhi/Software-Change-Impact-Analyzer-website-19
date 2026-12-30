@@ -99,3 +99,12 @@ def test_engine_survives_syntax_error(tmp_path):
     (tmp_path / "bad.py").write_text("def broken(:\n  return 2\n", encoding="utf-8")
     res = AnalysisEngine().analyze_directory(tmp_path)
     assert res["scan"]["stats"]["file_count"] == 2 and res["scan"]["stats"]["syntax_errors"] == 1
+
+
+def test_engine_graph_nodes_match_files(tmp_path):
+    from analyzer.analysis_engine import AnalysisEngine
+
+    (tmp_path / "x.py").write_text("import y\n", encoding="utf-8")
+    (tmp_path / "y.py").write_text("VALUE = 1\n", encoding="utf-8")
+    res = AnalysisEngine().analyze_directory(tmp_path)
+    assert res["graph"].number_of_nodes() == 2 and res["graph"].number_of_edges() == 1
