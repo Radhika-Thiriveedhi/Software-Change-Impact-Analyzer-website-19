@@ -54,3 +54,9 @@ def test_project_scanner_hashes(tmp_path):
     (tmp_path / "__pycache__" / "mod.cpython-311.pyc").write_bytes(b"123")
     res = scan_project_directory(tmp_path)
     assert res["stats"]["file_count"] == 1 and res["files"][0]["sha256_hash"]
+
+
+def test_scan_empty_dir_safe(tmp_path):
+    from scanner.directory_scanner import scan_directories
+
+    assert scan_directories(tmp_path) == []
