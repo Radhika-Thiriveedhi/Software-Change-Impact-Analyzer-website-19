@@ -46,3 +46,5 @@ GitHub Actions runs `scripts/check_quality.py`, `scripts/verify_platform.py`, an
 - `GET /api/analytics/regression-priority` — Regression suite prioritization & Grade A/B/C rollups.
 
 See `docs/CONTRIBUTORS.md` for module ownership across contributors.
+
+**Release Status:** `v1.0.0 Verified` across static quality checks, isolated smoke checks, and pytest suite.
