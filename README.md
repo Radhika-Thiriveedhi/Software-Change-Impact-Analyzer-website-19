@@ -39,3 +39,8 @@ pytest
 ## Automated QA & CI
 
 GitHub Actions runs `scripts/check_quality.py`, `scripts/verify_platform.py`, and `pytest -q` on every commit and PR.
+
+## Analytics Modules
+
+- `GET /api/analytics/blast-radius` — Severity-weighted containment & blast-radius analytics.
+- `GET /api/analytics/regression-priority` — Regression suite prioritization & Grade A/B/C rollups.
