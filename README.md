@@ -44,3 +44,5 @@ GitHub Actions runs `scripts/check_quality.py`, `scripts/verify_platform.py`, an
 
 - `GET /api/analytics/blast-radius` — Severity-weighted containment & blast-radius analytics.
 - `GET /api/analytics/regression-priority` — Regression suite prioritization & Grade A/B/C rollups.
+
+See `docs/CONTRIBUTORS.md` for module ownership across contributors.
