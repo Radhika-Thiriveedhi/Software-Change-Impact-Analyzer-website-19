@@ -28,3 +28,9 @@ def test_smoke_reports_two_projects_minimum():
     from scripts.verify_platform import run_smoke_verification
 
     assert run_smoke_verification()["project_count"] >= 2
+
+
+def test_smoke_checks_analytics_endpoints():
+    from scripts.verify_platform import run_smoke_verification
+
+    assert run_smoke_verification().get("analytics_checked") is True

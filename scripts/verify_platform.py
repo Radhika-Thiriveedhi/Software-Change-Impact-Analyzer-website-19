@@ -35,13 +35,14 @@ def run_smoke_verification() -> dict:
             "/analysis/functions", "/analysis/circular", "/risk", "/recommendations",
             "/graph", "/graph/file", "/graph/functions", "/impact", "/compare",
             "/history", "/reports", "/health", "/api/health", "/api/projects", "/api/diagnostics",
+            "/api/analytics/blast-radius", "/api/analytics/regression-priority",
         ):
             if client.get(route).status_code != 200:
                 raise RuntimeError(f"Smoke GET {route} failed")
 
         projects = client.get("/api/projects").get_json()["projects"]
         diag = client.get("/api/diagnostics").get_json()["diagnostics"]
-        return {"ok": True, "project_count": len(projects), "file_count": diag["total_files"]}
+        return {"ok": True, "project_count": len(projects), "file_count": diag["total_files"], "analytics_checked": True}
 
 
 if __name__ == "__main__":
